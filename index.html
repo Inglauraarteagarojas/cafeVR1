@@ -1,12 +1,20 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Historia del Café ☕ | Experiencia VR</title>
+  <title>Historia del Café | Experiencia VR / AR Premium</title>
+
   <script src="https://aframe.io/releases/1.7.1/aframe.min.js"></script>
+  <!-- Opcional: polyfill para entornos que no exponen navigator.xr (por ejemplo al abrir el archivo en file:// o navegadores de escritorio) -->
+  <script src="https://cdn.jsdelivr.net/npm/webxr-polyfill@latest/build/webxr-polyfill.min.js"></script>
+  <script src="https://unpkg.com/aframe-environment-component@1.3.2/dist/aframe-environment-component.min.js"></script>
+  <script src="https://unpkg.com/aframe-particle-system-component@1.2.3/dist/aframe-particle-system-component.min.js"></script>
+  <script src="https://unpkg.com/aframe-html-shader@0.2.0/dist/aframe-html-shader.min.js"></script>
+
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@300;400&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@300;400;700&display=swap');
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -19,36 +27,60 @@
 
     /* ── LANDING ─────────────────────────────────────────── */
     #landing {
-      position: fixed; inset: 0;
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       background: radial-gradient(ellipse at 50% 30%, #3b1a06 0%, #1a0800 60%, #0d0400 100%);
       z-index: 9999;
       transition: opacity 0.8s ease, transform 0.8s ease;
+      padding: 1.5rem;
     }
-    #landing.hidden { opacity: 0; pointer-events: none; transform: scale(1.05); }
+
+    #landing.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.05);
+    }
 
     .steam {
-      position: absolute; bottom: 52%; left: 50%;
+      position: absolute;
+      bottom: 52%;
+      left: 50%;
       transform: translateX(-50%);
-      display: flex; gap: 10px;
+      display: flex;
+      gap: 10px;
     }
+
     .steam span {
-      width: 6px; height: 60px;
+      width: 6px;
+      height: 60px;
       background: linear-gradient(to top, transparent, rgba(255,220,180,0.5), transparent);
       border-radius: 50%;
       animation: rise 2.5s ease-in-out infinite;
     }
+
     .steam span:nth-child(2) { animation-delay: 0.4s; }
     .steam span:nth-child(3) { animation-delay: 0.8s; }
+
     @keyframes rise {
       0%   { transform: scaleX(1) translateY(0); opacity: 0; }
       30%  { opacity: 1; }
       100% { transform: scaleX(2) translateY(-80px); opacity: 0; }
     }
 
-    .cup-emoji { font-size: 5rem; margin-bottom: 0.5rem; animation: float 3s ease-in-out infinite; }
-    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+    .cup-emoji {
+      font-size: 5rem;
+      margin-bottom: 0.5rem;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
 
     h1.title {
       font-family: 'Playfair Display', serif;
@@ -58,6 +90,7 @@
       text-align: center;
       line-height: 1.1;
     }
+
     h1.title span { color: #e07b39; }
 
     p.subtitle {
@@ -65,48 +98,80 @@
       font-size: 1.1rem;
       color: #c5a882;
       text-align: center;
-      max-width: 420px;
+      max-width: 520px;
       line-height: 1.6;
     }
 
-    .btn-group { display: flex; gap: 1rem; margin-top: 2.5rem; flex-wrap: wrap; justify-content: center; }
+    .btn-group {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
 
     .btn {
-      padding: 0.9rem 2.2rem;
-      border: none; border-radius: 3px;
+      padding: 0.95rem 2.2rem;
+      border: none;
+      border-radius: 8px;
       font-family: 'Lato', sans-serif;
-      font-size: 1rem; font-weight: 400;
-      letter-spacing: 0.12em; text-transform: uppercase;
-      cursor: pointer; transition: all 0.25s;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.25s;
     }
+
     .btn-primary {
-      background: #e07b39; color: #1a0800;
+      background: #e07b39;
+      color: #1a0800;
       box-shadow: 0 0 24px rgba(224,123,57,0.5);
     }
-    .btn-primary:hover { background: #f5a05a; box-shadow: 0 0 40px rgba(224,123,57,0.8); }
+
+    .btn-primary:hover {
+      background: #f5a05a;
+      box-shadow: 0 0 40px rgba(224,123,57,0.8);
+    }
+
     .btn-outline {
-      background: transparent; color: #f5c97a;
+      background: transparent;
+      color: #f5c97a;
       border: 1px solid #f5c97a44;
     }
-    .btn-outline:hover { background: rgba(245,201,122,0.1); border-color: #f5c97a; }
+
+    .btn-outline:hover {
+      background: rgba(245,201,122,0.1);
+      border-color: #f5c97a;
+    }
 
     .hint {
-      margin-top: 3rem; font-size: 0.8rem; color: #7a5c3a;
-      letter-spacing: 0.08em; text-align: center;
+      margin-top: 2rem;
+      font-size: 0.85rem;
+      color: #7a5c3a;
+      letter-spacing: 0.05em;
+      text-align: center;
     }
 
     /* ── SCENE SELECTOR ──────────────────────────────────── */
     #scene-nav {
-      position: fixed; bottom: 1.5rem; left: 50%;
+      position: fixed;
+      bottom: 1.4rem;
+      left: 50%;
       transform: translateX(-50%);
       display: none;
-      gap: 0.6rem; z-index: 500;
+      gap: 0.6rem;
+      z-index: 500;
       background: rgba(26,8,0,0.85);
       padding: 0.8rem 1.2rem;
       border-radius: 50px;
       border: 1px solid rgba(224,123,57,0.3);
       backdrop-filter: blur(12px);
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: calc(100vw - 220px);
     }
+
     #scene-nav.visible { display: flex; }
 
     .scene-btn {
@@ -114,934 +179,1276 @@
       border: 1px solid rgba(245,201,122,0.25);
       border-radius: 50px;
       background: transparent;
-      color: #c5a882; font-size: 0.8rem;
+      color: #c5a882;
+      font-size: 0.8rem;
       font-family: 'Lato', sans-serif;
-      letter-spacing: 0.06em;
-      cursor: pointer; transition: all 0.2s;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.2s;
       white-space: nowrap;
     }
-    .scene-btn:hover, .scene-btn.active {
-      background: #e07b39; color: #1a0800;
+
+    .scene-btn:hover,
+    .scene-btn.active {
+      background: #e07b39;
+      color: #1a0800;
       border-color: #e07b39;
     }
 
     /* ── CLOSE BUTTON ────────────────────────────────────── */
     #close-btn {
-      position: fixed; top: 1rem; right: 1rem;
-      z-index: 500; display: none;
-      background: rgba(26,8,0,0.8);
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 700;
+      display: none;
+      background: rgba(26,8,0,0.85);
       border: 1px solid rgba(224,123,57,0.4);
-      color: #f5c97a; font-size: 1.4rem;
-      width: 42px; height: 42px;
-      border-radius: 50%; cursor: pointer;
-      align-items: center; justify-content: center;
+      color: #f5c97a;
+      font-size: 1.4rem;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
       transition: all 0.2s;
     }
+
     #close-btn.visible { display: flex; }
-    #close-btn:hover { background: #e07b39; color: #1a0800; }
+
+    #close-btn:hover {
+      background: #e07b39;
+      color: #1a0800;
+    }
 
     /* ── INFO PANEL ──────────────────────────────────────── */
     #info-panel {
-      position: fixed; top: 1rem; left: 1rem;
-      z-index: 500; display: none;
-      background: rgba(26,8,0,0.85);
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      z-index: 700;
+      display: none;
+      background: rgba(26,8,0,0.86);
       border: 1px solid rgba(224,123,57,0.3);
-      border-radius: 8px; padding: 1rem 1.2rem;
-      max-width: 260px; backdrop-filter: blur(12px);
+      border-radius: 12px;
+      padding: 1rem 1.2rem;
+      max-width: 290px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
     }
+
     #info-panel.visible { display: block; }
+
     #info-panel h3 {
       font-family: 'Playfair Display', serif;
-      color: #f5c97a; font-size: 1rem; margin-bottom: 0.4rem;
+      color: #f5c97a;
+      font-size: 1.05rem;
+      margin-bottom: 0.4rem;
     }
-    #info-panel p { font-size: 0.78rem; color: #c5a882; line-height: 1.5; }
+
+    #info-panel p {
+      font-size: 0.82rem;
+      color: #c5a882;
+      line-height: 1.55;
+    }
+
     #info-panel .controls {
-      margin-top: 0.8rem; font-size: 0.7rem;
-      color: #7a5c3a; border-top: 1px solid rgba(255,255,255,0.07);
-      padding-top: 0.6rem; line-height: 1.8;
+      margin-top: 0.8rem;
+      font-size: 0.72rem;
+      color: #7a5c3a;
+      border-top: 1px solid rgba(255,255,255,0.07);
+      padding-top: 0.6rem;
+      line-height: 1.8;
+    }
+
+    /* ── BOTONES XR ─────────────────────────────────────── */
+    #xr-buttons {
+      position: fixed;
+      right: 1rem;
+      bottom: 1rem;
+      z-index: 700;
+      display: none;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    #xr-buttons.visible { display: flex; }
+
+    .xr-btn {
+      padding: 0.85rem 1.2rem;
+      border: none;
+      border-radius: 12px;
+      background: #e07b39;
+      color: #1a0800;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      transition: transform .2s ease, box-shadow .2s ease, opacity .2s ease;
+      min-width: 160px;
+    }
+
+    .xr-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+    }
+
+    .xr-btn-outline {
+      background: rgba(26,8,0,0.88);
+      color: #f5c97a;
+      border: 1px solid rgba(245,201,122,0.35);
+    }
+
+    .xr-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ── BOTÓN VIDEO ─────────────────────────────────────── */
+    #video-btn {
+      position: fixed;
+      left: 1rem;
+      bottom: 1rem;
+      z-index: 700;
+      display: none;
+      background: rgba(224,123,57,0.9);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 0.85rem 1.5rem;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.2);
+      transition: all 0.3s ease;
+    }
+
+    #video-btn.visible { display: block; }
+
+    #video-btn:hover {
+      background: #f5a05a;
+      transform: scale(1.05);
+      box-shadow: 0 12px 30px rgba(224,123,57,0.5);
+    }
+
+    /* ── MODAL VIDEO ─────────────────────────────────────── */
+    #video-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.95);
+      z-index: 10000;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(10px);
+    }
+
+    #video-modal.visible {
+      display: flex;
+    }
+
+    .video-container {
+      position: relative;
+      width: 90%;
+      max-width: 1000px;
+      aspect-ratio: 16/9;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+      border: 2px solid rgba(224,123,57,0.3);
+    }
+
+    .video-container iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .close-video {
+      position: absolute;
+      top: -40px;
+      right: 0;
+      background: #e07b39;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+    }
+
+    .close-video:hover {
+      background: #f5a05a;
+      transform: rotate(90deg);
     }
 
     /* ── AFRAME CONTAINER ────────────────────────────────── */
-    #vr-container { display: none; width: 100vw; height: 100vh; }
+    #vr-container {
+      display: none;
+      width: 100vw;
+      height: 100vh;
+    }
+
     #vr-container.visible { display: block; }
-    a-scene { width: 100%; height: 100%; }
+
+    a-scene {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ── GUIDE ───────────────────────────────────────────── */
+    #guide {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 4rem 2rem;
+      display: none;
+    }
+
+    #guide h2 {
+      font-family: 'Playfair Display', serif;
+      color: #f5c97a;
+      font-size: 2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px,1fr));
+      gap: 1.5rem;
+    }
+
+    .guide-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(224,123,57,0.2);
+      border-radius: 12px;
+      padding: 1.2rem;
+    }
+
+    .guide-card .icon {
+      font-size: 2rem;
+    }
+
+    .guide-card h3 {
+      color: #e07b39;
+      margin: 0.5rem 0;
+    }
+
+    .guide-card p {
+      color: #c5a882;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 980px) {
+      #scene-nav {
+        max-width: calc(100vw - 2rem);
+        left: 1rem;
+        right: 1rem;
+        transform: none;
+        bottom: 5.6rem;
+        border-radius: 20px;
+      }
+
+      #xr-buttons {
+        right: 0.8rem;
+        bottom: 5rem;
+        left: 0.8rem;
+      }
+
+      .xr-btn {
+        width: 100%;
+      }
+
+      #video-btn {
+        left: 1rem;
+        bottom: 5rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      #info-panel {
+        max-width: calc(100vw - 2rem);
+      }
+
+      .btn-group {
+        flex-direction: column;
+        width: 100%;
+        max-width: 320px;
+      }
+
+      .btn {
+        width: 100%;
+      }
+
+      .cup-emoji {
+        font-size: 4rem;
+      }
+
+      p.subtitle {
+        font-size: 1rem;
+      }
+    }
   </style>
 </head>
 <body>
 
-<!-- ══════════════════════════════════════════════════════
-     LANDING
-══════════════════════════════════════════════════════ -->
-<div id="landing">
-  <div class="steam">
-    <span></span><span></span><span></span>
+  <!-- LANDING -->
+  <div id="landing">
+    <div class="steam">
+      <span></span><span></span><span></span>
+    </div>
+
+    <div class="cup-emoji">☕</div>
+
+    <h1 class="title">Historia del<br><span>Café</span></h1>
+
+    <p class="subtitle">
+      Un viaje inmersivo en realidad virtual por los orígenes, cultivos y rituales del grano más famoso del mundo.
+    </p>
+
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="startVR()">Entrar a la experiencia</button>
+      <button class="btn btn-outline" onclick="scrollToGuide()">Ver guía</button>
+    </div>
+
+    <p class="hint">Compatible con Meta Quest · Móvil · Escritorio · WebXR</p>
   </div>
-  <div class="cup-emoji">☕</div>
-  <h1 class="title">Historia del<br><span>Café</span></h1>
-  <p class="subtitle">
-    Un viaje inmersivo en realidad virtual por los orígenes,
-    cultivos y rituales del grano más famoso del mundo.
-  </p>
-  <div class="btn-group">
-    <button class="btn btn-primary" onclick="startVR()">▶ Entrar a la experiencia</button>
-    <button class="btn btn-outline" onclick="scrollToGuide()">Ver guía</button>
+
+  <!-- INFO PANEL -->
+  <div id="info-panel">
+    <h3 id="panel-title">Escena 1</h3>
+    <p id="panel-desc">Descripción de la escena.</p>
+    <div class="controls">
+      Arrastra para mirar · Flechas para cambiar escena<br>
+      Haz clic o mantén la mira sobre objetos interactivos<br>
+      RV y RA disponibles según tu dispositivo
+    </div>
   </div>
-  <p class="hint">Compatible con Meta Quest · HTC Vive · Móvil · Escritorio</p>
-</div>
 
-<!-- ══════════════════════════════════════════════════════
-     INFO PANEL
-══════════════════════════════════════════════════════ -->
-<div id="info-panel">
-  <h3 id="panel-title">Escena 1</h3>
-  <p id="panel-desc">Descripción de la escena.</p>
-  <div class="controls">
-    🖱 Arrastra para mirar · Scroll para mover<br>
-    📱 Inclina el dispositivo en móvil<br>
-    🥽 Modo VR disponible abajo a la derecha
+  <!-- BOTÓN CERRAR -->
+  <button id="close-btn" onclick="closeVR()">✕</button>
+
+  <!-- BOTONES XR -->
+  <div id="xr-buttons">
+    <button id="btn-vr" class="xr-btn">🥽 Entrar en RV</button>
+    <button id="btn-ar" class="xr-btn xr-btn-outline">📱 Entrar en RA</button>
   </div>
-</div>
+  <!-- Mensaje complementario cuando no hay soporte WebXR -->
+  <p id="xr-warning" class="hint" style="display:none; color:#e07b39; font-size:0.9rem; margin-top:0.5rem;"></p>
 
-<!-- ══════════════════════════════════════════════════════
-     BOTÓN CERRAR
-══════════════════════════════════════════════════════ -->
-<button id="close-btn" onclick="closeVR()">✕</button>
+  <!-- BOTÓN VIDEO -->
+  <button id="video-btn" class="visible" onclick="openVideoModal()">🎬 Ver documental del café</button>
 
-<!-- ══════════════════════════════════════════════════════
-     NAVEGACIÓN DE ESCENAS
-══════════════════════════════════════════════════════ -->
-<div id="scene-nav">
-  <button class="scene-btn active" onclick="loadScene(0)">🌍 Etiopía</button>
-  <button class="scene-btn" onclick="loadScene(1)">🕌 Arabia</button>
-  <button class="scene-btn" onclick="loadScene(2)">🌿 Cultivo</button>
-  <button class="scene-btn" onclick="loadScene(3)">🔥 Tostado</button>
-  <button class="scene-btn" onclick="loadScene(4)">🌎 Colombia</button>
-</div>
+  <!-- MODAL VIDEO -->
+  <div id="video-modal" onclick="closeVideoModal(event)">
+    <div class="video-container">
+      <button class="close-video" onclick="closeVideoModal()">✕</button>
+      <iframe 
+        src="https://www.youtube.com/embed/rJhDRmgXKxs?si=JAK650M0q7Wejjxi&autoplay=1&rel=0&modestbranding=1" 
+        title="Documental del Café" 
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+        allowfullscreen>
+      </iframe>
+    </div>
+  </div>
 
-<!-- ══════════════════════════════════════════════════════
-     CONTENEDOR A-FRAME
-══════════════════════════════════════════════════════ -->
-<div id="vr-container">
-  <a-scene id="main-scene"
-    renderer="antialias: true; colorManagement: true; physicallyCorrectLights: true"
-    fog="type: exponential; color: #1a0800; density: 0.02"
-    vr-mode-ui="enabled: true"
-    loading-screen="dotsColor: #e07b39; backgroundColor: #1a0800">
+  <!-- NAVEGACIÓN -->
+  <div id="scene-nav">
+    <button class="scene-btn active" onclick="loadScene(0)">🌍 Etiopía</button>
+    <button class="scene-btn" onclick="loadScene(1)">🕌 Arabia</button>
+    <button class="scene-btn" onclick="loadScene(2)">🌿 Cultivo</button>
+    <button class="scene-btn" onclick="loadScene(3)">🔥 Tostado</button>
+    <button class="scene-btn" onclick="loadScene(4)">🌎 Colombia</button>
+    <button class="scene-btn" onclick="openVideoModal()">🎬 Video</button>
+  </div>
 
-    <!-- ASSETS -->
-    <a-assets>
-      <a-mixin id="floating"
-        animation="property: position; dir: alternate; dur: 3000; easing: easeInOutSine; loop: true; to: 0 0.3 0"></a-mixin>
-      <a-mixin id="spin"
-        animation="property: rotation; dur: 8000; easing: linear; loop: true; to: 0 360 0"></a-mixin>
-    </a-assets>
+  <!-- CONTENEDOR VR -->
+  <div id="vr-container">
+    <a-scene id="main-scene"
+      embedded="false"
+      background="color: #000000"
+      renderer="antialias: true; colorManagement: true; physicallyCorrectLights: true; sortObjects: true; highRefreshRate: true; precision: high; alpha: false; powerPreference: high-performance"
+      webxr="requiredFeatures: local-floor; optionalFeatures: bounded-floor, hand-tracking, layers, hit-test"
+      xr-mode-ui="enabled: true; XRButton: true"
+      vr-mode-ui="enabled: true; enterVRButton: #btn-vr; enterARButton: #btn-ar"
+      loading-screen="dotsColor: #e07b39; backgroundColor: #1a0800"
+      fog="type: exponential; color: #1a0800; density: 0.025"
+      shadow="type: pcfsoft; autoUpdate: true; enableCsm: true; csmShadowBias: 0.001; csmLightSize: 10; csmCascades: 4; csmFar: 50; csmMode: three.js"
+      gltf-model="dracoDecoderPath: https://unpkg.com/draco3d@1.5.6/; meshoptDecoderPath: https://unpkg.com/meshoptimizer@0.20.0/; cache: true"
+      device-pixel-ratio="min: 1.5; max: 2">
 
-    <!-- CAMARA con cursor interactivo -->
-    <a-entity id="rig" position="0 0 0">
-      <a-camera wasd-controls="acceleration: 30" look-controls="pointerLockEnabled: false">
-        <a-cursor
-          color="#f5c97a"
-          raycaster="objects: .clickable"
-          animation__click="property: scale; startEvents: click; easing: easeInCubic; dur: 150; from: 0.1 0.1 0.1; to: 1 1 1"
-          animation__fusing="property: scale; startEvents: fusing; easing: easeInCubic; dur: 1500; from: 1 1 1; to: 0.1 0.1 0.1">
-        </a-cursor>
-      </a-camera>
-    </a-entity>
+      <!-- ASSETS MEJORADOS -->
+      <a-assets timeout="30000">
+        <a-mixin id="floating"
+          animation="property: position; dir: alternate; dur: 4000; easing: easeInOutQuad; loop: true; to: 0 0.4 0">
+        </a-mixin>
 
-    <!-- LUZ AMBIENTAL BASE -->
-    <a-light type="ambient" color="#3b1a06" intensity="0.6"></a-light>
-    <a-light type="directional" color="#f5c97a" intensity="0.8"
-      position="2 4 -2"
-      animation="property: position; dir: alternate; dur: 10000; easing: easeInOutSine; loop: true; to: -2 4 2">
-    </a-light>
+        <a-mixin id="spin"
+          animation="property: rotation; dur: 12000; easing: linear; loop: true; to: 0 360 0">
+        </a-mixin>
 
-    <!-- ═══════════════════════════════════════
-         ESCENA 0: ETIOPÍA — El origen del café
-    ════════════════════════════════════════ -->
-    <a-entity id="scene-0" visible="true">
+        <a-mixin id="pulsing"
+          animation="property: scale; dir: alternate; dur: 1500; easing: easeInOutSine; loop: true; to: 1.1 1.1 1.1">
+        </a-mixin>
 
-      <!-- Cielo amanecer etíope -->
-      <a-sky color="#1a0800"></a-sky>
-      <a-entity geometry="primitive: sphere; radius: 500; segmentsWidth: 32; segmentsHeight: 16"
-        material="shader: flat; color: #1a0800; side: back">
+        <!-- Texturas procedurales -->
+        <a-asset-item id="tree-bark" src="https://cdn.rawgit.com/mrdoob/three.js/dev/examples/textures/planets/earth_atmos_2048.jpg"></a-asset-item>
+        <a-asset-item id="coffee-leaf" src="https://threejs.org/examples/textures/plants/leaf.jpg"></a-asset-item>
+        
+        <!-- Video en 3D dentro de la escena -->
+        <video id="coffee-video" autoplay loop muted crossorigin="anonymous" preload="auto">
+          <source src="https://cdn.pixabay.com/vimeo/877791255/coffee-215983.mp4?width=1280&hash=cc7f6a9d789c4b5f8b5e2f1a6f7c8d9e0f1a2b3c" type="video/mp4">
+        </video>
+      </a-assets>
+
+      <!-- CÁMARA CON MOVIMIENTO MEJORADO -->
+      <a-entity id="rig" position="0 0 0">
+        <a-camera
+          id="main-camera"
+          position="0 1.7 0"
+          wasd-controls="acceleration: 30; fly: false"
+          look-controls="pointerLockEnabled: false; touchEnabled: true; mouseEnabled: true; reverseMouseDrag: false"
+          camera="fov: 80; near: 0.01; far: 1000"
+          raycaster="objects: .clickable; far: 30; interval: 50">
+
+          <a-cursor
+            color="#f5c97a"
+            fuse="true"
+            fuse-timeout="1000"
+            raycaster="objects: .clickable; far: 30"
+            material="shader: flat; opacity: 0.95"
+            geometry="primitive: ring; radiusInner: 0.005; radiusOuter: 0.012"
+            animation__click="property: scale; startEvents: click; easing: easeInCubic; dur: 100; from: 1 1 1; to: 0.7 0.7 0.7"
+            animation__fusing="property: scale; startEvents: fusing; easing: easeInCubic; dur: 1000; from: 1 1 1; to: 0.4 0.4 0.4">
+            <a-entity
+              geometry="primitive: torus; radius: 0.015; radiusTubular: 0.002"
+              material="color: #e07b39; emissive: #e07b39; emissiveIntensity: 0.5"
+              position="0 0 -0.02">
+            </a-entity>
+          </a-cursor>
+        </a-camera>
       </a-entity>
 
-      <!-- Sol / luna -->
-      <a-sphere position="-80 40 -200" radius="12" color="#f5c97a"
-        material="emissive: #f5c97a; emissiveIntensity: 0.6">
-      </a-sphere>
-      <a-light type="point" color="#f5a030" intensity="1.5" position="-80 40 -200" distance="400"></a-light>
+      <!-- SISTEMA DE PARTÍCULAS PARA AMBIENTE -->
+      <a-entity particle-system="preset: dust; particleCount: 300; color: #c5a882, #e07b39; size: 0.1; opacity: 0.3; velocityValue: 0.02; area: 2 0.5 2; maxAge: 20"></a-entity>
 
-      <!-- Suelo de tierra rojiza -->
-      <a-plane rotation="-90 0 0" width="200" height="200"
-        material="color: #3d1f0a; roughness: 1; metalness: 0">
-        <a-animation attribute="material.color"
-          from="#3d1f0a" to="#5a2e10"
-          direction="alternate" dur="8000" repeat="indefinite">
-        </a-animation>
-      </a-plane>
+      <!-- LUCES MEJORADAS -->
+      <a-light type="ambient" color="#4a2a18" intensity="0.5"></a-light>
+      
+      <a-light
+        type="directional"
+        color="#f5c97a"
+        intensity="1.2"
+        position="5 8 5"
+        cast-shadow="true"
+        shadow-map-size="2048 2048"
+        shadow-bias="-0.0001"
+        animation="property: position; dir: alternate; dur: 20000; easing: easeInOutSine; loop: true; to: -5 8 -5">
+      </a-light>
 
-      <!-- Montañas en capas -->
-      <a-entity position="0 0 -60">
-        <!-- montaña fondo -->
-        <a-cone color="#1a0a04" radius-bottom="120" height="60" position="0 0 -80" segments-radial="6"></a-cone>
-        <a-cone color="#2a1208" radius-bottom="80" height="45" position="50 0 -60" segments-radial="6"></a-cone>
-        <a-cone color="#1e0e06" radius-bottom="90" height="50" position="-60 0 -70" segments-radial="6"></a-cone>
-        <!-- colinas medias -->
-        <a-cone color="#2e1510" radius-bottom="50" height="25" position="30 0 -30" segments-radial="8"></a-cone>
-        <a-cone color="#341a12" radius-bottom="40" height="20" position="-25 0 -25" segments-radial="8"></a-cone>
+      <a-light type="point" color="#e07b39" intensity="0.8" distance="30" position="0 3 0"></a-light>
+
+      <!-- PANTALLA DE VIDEO EN 3D DENTRO DE LA ESCENA -->
+      <a-entity id="video-screen" position="0 2.5 -8" rotation="0 0 0" visible="true" class="clickable" onclick="openVideoModal()" data-info="Haz clic para ver el documental completo">
+        <!-- Marco de la pantalla -->
+        <a-box color="#2a1a0a" width="4.5" height="2.8" depth="0.3" position="0 0 0" material="roughness: 0.7; metalness: 0.2"></a-box>
+        
+        <!-- Pantalla (donde iría el video en 3D, pero usamos el modal por compatibilidad) -->
+        <a-plane color="#000000" width="4.2" height="2.4" position="0 0 0.16" material="emissive: #1a0a00; emissiveIntensity: 0.3"></a-plane>
+        
+        <!-- Borde decorativo -->
+        <a-torus color="#e07b39" radius="2.1" radius-tubular="0.03" rotation="90 0 0" position="0 0 0.16" scale="1 0.57 1"></a-torus>
+        
+        <!-- Texto "VER DOCUMENTAL" -->
+        <a-text value="VER DOCUMENTAL" color="#f5c97a" align="center" width="4" position="0 0 0.3" scale="1.2 1.2 1.2"></a-text>
+        <a-text value="Historia del Café" color="#c5a882" align="center" width="3.5" position="0 -0.4 0.3" scale="0.8 0.8 0.8"></a-text>
+        
+        <!-- Indicador de play -->
+        <a-circle color="#e07b39" radius="0.4" position="0 0 0.3" material="emissive: #e07b39; emissiveIntensity: 0.5"></a-circle>
+        <a-triangle color="#ffffff" points="0.3 0.2, -0.2 0.5, -0.2 -0.1" position="0 0 0.31" scale="0.5 0.5 0.5"></a-triangle>
+        
+        <!-- Animación de pulso -->
+        <a-animation attribute="scale" direction="alternate" dur="2000" repeat="indefinite" to="1.05 1.05 1.05" easing="easeInOutSine"></a-animation>
       </a-entity>
 
-      <!-- Árboles de café silvestres (Etiopía - Kaffa) -->
-      <a-entity id="coffee-trees-ethiopia">
-        <!-- Árbol 1 -->
-        <a-entity position="-3 0 -6">
-          <a-cylinder color="#5c2d0a" radius="0.12" height="2.5" position="0 1.25 0"></a-cylinder>
-          <a-sphere color="#2d5a1e" radius="1.2" position="0 2.8 0"
-            material="roughness: 0.9"></a-sphere>
-          <a-sphere color="#3a7228" radius="0.8" position="0.5 3.2 0"
-            material="roughness: 0.9"></a-sphere>
-          <!-- Bayas de café -->
-          <a-sphere class="clickable" color="#c0392b" radius="0.08" position="0.4 2.2 0.5"
-            animation="property: scale; dir: alternate; dur: 1500; loop: true; to: 1.2 1.2 1.2"
-            data-info="¡Baya de café! Las cerezas rojas contienen los granos de café. Se cosechan a mano en Etiopía.">
-          </a-sphere>
-          <a-sphere class="clickable" color="#e74c3c" radius="0.07" position="-0.3 2.4 0.4"
-            data-info="Cereza madura de Coffea arabica, especie nativa de las tierras altas de Etiopía.">
-          </a-sphere>
-          <a-sphere class="clickable" color="#a93226" radius="0.07" position="0.2 2.6 -0.4"
-            data-info="Las bayas tardan 9 meses en madurar. Una planta produce ~2 kg de café al año.">
-          </a-sphere>
+      <!-- ESCENA 0 - ETIOPÍA MEJORADA -->
+      <a-entity id="scene-0" visible="true">
+        <a-sky color="#0f0500"></a-sky>
+
+        <!-- Neblina -->
+        <a-entity id="mist-0" position="0 0 -20">
+          <a-sphere color="#1a0800" radius="40" material="opacity: 0.2; transparent: true; side: double" scale="1 0.5 1"></a-sphere>
         </a-entity>
 
-        <!-- Árbol 2 -->
-        <a-entity position="2 0 -5">
-          <a-cylinder color="#4a2308" radius="0.1" height="2" position="0 1 0"></a-cylinder>
-          <a-sphere color="#2a5218" radius="1" position="0 2.2 0" material="roughness: 0.9"></a-sphere>
-          <a-sphere class="clickable" color="#c0392b" radius="0.08" position="-0.5 1.8 0.3"
-            data-info="Coffea arabica fue descubierta en la región de Kaffa, Etiopía, hace más de 1000 años.">
-          </a-sphere>
-          <a-sphere class="clickable" color="#e74c3c" radius="0.07" position="0.4 2.1 -0.3"
-            data-info="La leyenda del pastor Kaldi: observó que sus cabras se animaban al comer estas bayas.">
-          </a-sphere>
-        </a-entity>
-
-        <!-- Árbol 3 -->
-        <a-entity position="4.5 0 -7">
-          <a-cylinder color="#5c2d0a" radius="0.14" height="3" position="0 1.5 0"></a-cylinder>
-          <a-sphere color="#336b22" radius="1.4" position="0 3.2 0" material="roughness: 0.9"></a-sphere>
-          <a-sphere class="clickable" color="#c0392b" radius="0.09" position="0.6 2.8 0.5"
-            data-info="En Etiopía aún existe bosque primario con árboles de café silvestres de hasta 9 metros.">
-          </a-sphere>
-        </a-entity>
-
-        <!-- Árbol 4 atrás -->
-        <a-entity position="-6 0 -10">
-          <a-cylinder color="#3d1e07" radius="0.16" height="3.5" position="0 1.75 0"></a-cylinder>
-          <a-sphere color="#1e4a12" radius="1.6" position="0 3.7 0" material="roughness: 0.9"></a-sphere>
-        </a-entity>
-      </a-entity>
-
-      <!-- Cabra animada (referencia a Kaldi) -->
-      <a-entity position="1.5 0 -3.5"
-        animation="property: position; dir: alternate; dur: 4000; easing: easeInOutSine; loop: true; to: 3 0 -4">
-        <!-- cuerpo -->
-        <a-box color="#c8b89a" width="0.6" height="0.4" depth="0.9" position="0 0.5 0"></a-box>
-        <!-- cabeza -->
-        <a-box color="#c8b89a" width="0.35" height="0.35" depth="0.4" position="0.4 0.75 0"></a-box>
-        <!-- patas -->
-        <a-cylinder color="#a09070" radius="0.05" height="0.4" position="-0.15 0.2 -0.25"></a-cylinder>
-        <a-cylinder color="#a09070" radius="0.05" height="0.4" position="0.15 0.2 -0.25"></a-cylinder>
-        <a-cylinder color="#a09070" radius="0.05" height="0.4" position="-0.15 0.2 0.25"></a-cylinder>
-        <a-cylinder color="#a09070" radius="0.05" height="0.4" position="0.15 0.2 0.25"></a-cylinder>
-      </a-entity>
-
-      <!-- Panel informativo flotante -->
-      <a-entity position="-2 2.5 -5">
-        <a-plane color="#1a0800" width="2.5" height="1.4" opacity="0.9"
-          material="roughness: 1"></a-plane>
-        <a-text value="ETIOPÍA — Siglo IX\nEl pastor Kaldi y sus cabras\ndescubren el café silvestre\nen las colinas de Kaffa."
-          color="#f5c97a" align="center" width="2.2" position="0 0 0.01"
-          font="https://cdn.aframe.io/fonts/Exo2Bold.fnt">
-        </a-text>
-      </a-entity>
-
-      <!-- Estrellas de fondo -->
-      <a-entity id="stars-0">
-        <a-sphere color="#ffffff" radius="0.05" position="30 80 -150" material="emissive: #ffffff; emissiveIntensity:1"></a-sphere>
-        <a-sphere color="#ffffff" radius="0.04" position="-50 70 -160" material="emissive: #ffffff; emissiveIntensity:1"></a-sphere>
-        <a-sphere color="#ffffcc" radius="0.06" position="10 90 -170" material="emissive: #ffffcc; emissiveIntensity:1"></a-sphere>
-        <a-sphere color="#ffffff" radius="0.03" position="-20 60 -140" material="emissive: #ffffff; emissiveIntensity:1"></a-sphere>
-        <a-sphere color="#ffffff" radius="0.05" position="60 85 -180" material="emissive: #ffffff; emissiveIntensity:1"></a-sphere>
-        <a-sphere color="#ffffee" radius="0.04" position="-80 75 -190" material="emissive: #ffffee; emissiveIntensity:1"></a-sphere>
-        <a-sphere color="#ffffff" radius="0.03" position="40 65 -155" material="emissive: #ffffff; emissiveIntensity:1"></a-sphere>
-      </a-entity>
-
-      <!-- Fogata -->
-      <a-entity position="0 0 -4">
-        <a-cylinder color="#4a2800" radius="0.4" height="0.1" position="0 0.05 0"></a-cylinder>
-        <a-cone color="#ff6600" radius-bottom="0.2" height="0.6" position="0 0.4 0"
-          material="emissive: #ff3300; emissiveIntensity: 0.8"
-          animation="property: scale; dir: alternate; dur: 300; loop: true; to: 0.9 1.1 0.9">
-        </a-cone>
-        <a-light type="point" color="#ff6600" intensity="2" distance="8" position="0 0.8 0"></a-light>
-      </a-entity>
-    </a-entity>
-
-    <!-- ═══════════════════════════════════════
-         ESCENA 1: ARABIA — Primer comercio
-    ════════════════════════════════════════ -->
-    <a-entity id="scene-1" visible="false">
-      <a-sky color="#0a0515"></a-sky>
-
-      <!-- Suelo de arena -->
-      <a-plane rotation="-90 0 0" width="200" height="200"
-        material="color: #c8a870; roughness: 1">
-      </a-plane>
-
-      <!-- Luna árabe -->
-      <a-entity position="20 30 -100">
-        <a-torus color="#f5e6c8" radius="8" radius-tubular="0.8"
-          material="emissive: #f5e6c8; emissiveIntensity: 0.3"
-          rotation="0 0 -30">
-        </a-torus>
-        <a-light type="point" color="#c8b890" intensity="1" distance="200"></a-light>
-      </a-entity>
-
-      <!-- Estrellas -->
-      <a-entity id="stars-1">
-        <a-sphere color="#ffffff" radius="0.06" position="20 80 -200" material="emissive: #ffffff; emissiveIntensity:1"></a-sphere>
-        <a-sphere color="#ffffcc" radius="0.08" position="-30 70 -190" material="emissive: #ffffcc; emissiveIntensity:1"></a-sphere>
-        <a-sphere color="#ffffff" radius="0.05" position="50 90 -210" material="emissive: #ffffff; emissiveIntensity:1"></a-sphere>
-        <a-sphere color="#ffffff" radius="0.04" position="-60 65 -180" material="emissive: #ffffff; emissiveIntensity:1"></a-sphere>
-        <a-sphere color="#ffffee" radius="0.07" position="10 85 -195" material="emissive: #ffffee; emissiveIntensity:1"></a-sphere>
-      </a-entity>
-
-      <!-- Mezquita simplificada -->
-      <a-entity position="-8 0 -20">
-        <!-- Cuerpo principal -->
-        <a-box color="#c8a870" width="6" height="5" depth="6" position="0 2.5 0"
-          material="roughness: 0.9"></a-box>
-        <!-- Cúpula -->
-        <a-sphere color="#d4b88a" radius="2" position="0 5.5 0"
-          material="roughness: 0.8" segments-width="16" segments-height="8">
-        </a-sphere>
-        <!-- Minarete -->
-        <a-cylinder color="#c8a870" radius="0.4" height="10" position="4 5 0"></a-cylinder>
-        <a-cone color="#d4b88a" radius-bottom="0.6" height="1.5" position="4 10.5 0"></a-cone>
-        <!-- Arcos -->
-        <a-torus color="#b8955a" radius="0.8" radius-tubular="0.08" rotation="0 0 0"
-          position="0 1.5 3.1" arc="180"></a-torus>
-        <a-light type="point" color="#f5c97a" intensity="0.8" distance="20" position="0 3 3"></a-light>
-      </a-entity>
-
-      <!-- Tienda/Zoco árabe -->
-      <a-entity position="3 0 -8">
-        <!-- Estructura de tienda -->
-        <a-box color="#8B4513" width="4" height="0.1" depth="3" position="0 2.5 0"></a-box>
-        <a-plane color="#c0392b" width="4" height="2.5" rotation="0 0 0"
-          position="0 1.25 -1.5" material="side: double; roughness: 0.9">
-        </a-plane>
-        <a-plane color="#e74c3c" width="3" height="2" rotation="0 90 0"
-          position="2 1.25 0" material="side: double; roughness: 0.9">
+        <!-- Suelo con textura -->
+        <a-plane rotation="-90 0 0" width="200" height="200"
+          material="color: #3d1f0a; roughness: 0.9; metalness: 0; emissive: #1a0800; emissiveIntensity: 0.1; src: #tree-bark; repeat: 50 50"
+          shadow="receive: true">
         </a-plane>
 
-        <!-- Sacos de café -->
-        <a-box class="clickable" color="#8B6914" width="0.5" height="0.6" depth="0.4"
-          position="-1.2 0.3 0" data-info="Yemen, siglo XV: Puerto de Moca. Primer gran comercio mundial de café. Los árabes llamaban al café 'Qahwa'.">
-        </a-box>
-        <a-box class="clickable" color="#7a5c10" width="0.5" height="0.6" depth="0.4"
-          position="-0.5 0.3 0.2" data-info="Los árabes guardaban celosamente el secreto del café. Exportaban granos tostados para impedir que se cultivara en otros países.">
-        </a-box>
-        <a-box class="clickable" color="#9c7a18" width="0.45" height="0.55" depth="0.38"
-          position="-1.5 0.3 0.3" data-info="Las 'casas del café' o Qahveh Khaneh surgieron en Arabia. Eran centros sociales de debate, música y noticias.">
-        </a-box>
+        <!-- Montañas detalladas -->
+        <a-entity position="0 0 -60">
+          <a-cone color="#1a0a04" radius-bottom="120" height="80" position="0 0 -80" segments-radial="32" segments-height="20">
+            <a-entity position="0 40 0">
+              <a-cone color="#2a1208" radius-bottom="40" height="30" position="20 0 20" segments-radial="16"></a-cone>
+              <a-cone color="#2a1208" radius-bottom="40" height="30" position="-20 0 -20" segments-radial="16"></a-cone>
+            </a-entity>
+          </a-cone>
+          <a-cone color="#2a1208" radius-bottom="80" height="45" position="50 0 -60" segments-radial="24"></a-cone>
+          <a-cone color="#1e0e06" radius-bottom="90" height="60" position="-60 0 -70" segments-radial="24"></a-cone>
+          <a-cone color="#2e1510" radius-bottom="50" height="25" position="30 0 -30" segments-radial="16"></a-cone>
+        </a-entity>
 
-        <!-- Jarra de café árabe -->
-        <a-entity position="1 0.5 -0.5">
-          <a-cylinder color="#b8860b" radius="0.12" height="0.4" position="0 0.2 0"
+        <!-- Árboles de café mejorados -->
+        <a-entity id="coffee-trees-ethiopia">
+          <a-entity position="-3 0 -6" mixin="floating">
+            <!-- Tronco con textura -->
+            <a-cylinder color="#5c2d0a" radius="0.15" height="2.5" position="0 1.25 0" shadow="cast: true" segments-radial="8"></a-cylinder>
+            <!-- Hojas más realistas -->
+            <a-sphere color="#2d5a1e" radius="1.2" position="0 2.8 0" material="roughness: 0.9; emissive: #1a3a0a; emissiveIntensity: 0.1" segments-width="24" segments-height="16"></a-sphere>
+            <a-sphere color="#3a7228" radius="0.9" position="0.5 3.2 0.3" material="roughness: 0.9" segments-width="16"></a-sphere>
+            <a-sphere color="#3a7228" radius="0.9" position="-0.4 3.1 -0.2" material="roughness: 0.9" segments-width="16"></a-sphere>
+            
+            <!-- Bayas de café mejoradas -->
+            <a-entity class="clickable" geometry="primitive: sphere; radius: 0.09" material="color: #c0392b; roughness: 0.3; emissive: #7a1a1a; emissiveIntensity: 0.2" position="0.5 2.2 0.5" animation="property: scale; dir: alternate; dur: 2000; loop: true; to: 1.2 1.2 1.2" data-info="¡Baya de café! Las cerezas rojas contienen los granos de café. Se cosechan a mano en Etiopía."></a-entity>
+            
+            <a-entity class="clickable" geometry="primitive: sphere; radius: 0.08" material="color: #e74c3c; roughness: 0.4; emissive: #8b2a1a; emissiveIntensity: 0.1" position="-0.3 2.4 0.4" animation="property: scale; dir: alternate; dur: 1800; loop: true; to: 1.15 1.15 1.15" data-info="Cereza madura de Coffea arabica, especie nativa de las tierras altas de Etiopía."></a-entity>
+            
+            <a-entity class="clickable" geometry="primitive: sphere; radius: 0.08" material="color: #a93226; roughness: 0.4; emissive: #6a1a1a; emissiveIntensity: 0.1" position="0.3 2.6 -0.4" animation="property: scale; dir: alternate; dur: 2200; loop: true; to: 1.18 1.18 1.18" data-info="Las bayas tardan 9 meses en madurar. Una planta produce aproximadamente 2 kg de café al año."></a-entity>
+          </a-entity>
+
+          <a-entity position="2 0 -5">
+            <a-cylinder color="#4a2308" radius="0.12" height="2.2" position="0 1.1 0" segments-radial="8"></a-cylinder>
+            <a-sphere color="#2a5218" radius="1.1" position="0 2.4 0" material="roughness: 0.9" segments-width="20"></a-sphere>
+            <a-sphere color="#3a7228" radius="0.8" position="0.6 2.6 0.3" segments-width="16"></a-sphere>
+            <a-sphere color="#3a7228" radius="0.8" position="-0.5 2.5 -0.3" segments-width="16"></a-sphere>
+            
+            <a-entity class="clickable" geometry="primitive: sphere; radius: 0.09" material="color: #c0392b; roughness: 0.3" position="-0.5 1.9 0.3" animation="property: scale; dir: alternate; dur: 1900; loop: true; to: 1.2 1.2 1.2" data-info="Coffea arabica fue descubierta en la región de Kaffa, Etiopía, hace más de 1000 años."></a-entity>
+            
+            <a-entity class="clickable" geometry="primitive: sphere; radius: 0.08" material="color: #e74c3c; roughness: 0.4" position="0.5 2.2 -0.3" animation="property: scale; dir: alternate; dur: 2100; loop: true; to: 1.16 1.16 1.16" data-info="La leyenda del pastor Kaldi cuenta que sus cabras se animaban al comer estas bayas."></a-entity>
+          </a-entity>
+
+          <a-entity position="4.5 0 -7">
+            <a-cylinder color="#5c2d0a" radius="0.18" height="3" position="0 1.5 0" segments-radial="8"></a-cylinder>
+            <a-sphere color="#336b22" radius="1.5" position="0 3.2 0" material="roughness: 0.9" segments-width="24"></a-sphere>
+            <a-sphere color="#4a8b32" radius="1.1" position="0.7 3.5 0.4" segments-width="18"></a-sphere>
+            <a-sphere color="#4a8b32" radius="1.1" position="-0.6 3.4 -0.5" segments-width="18"></a-sphere>
+            
+            <a-entity class="clickable" geometry="primitive: sphere; radius: 0.1" material="color: #c0392b; roughness: 0.3" position="0.7 2.8 0.6" animation="property: scale; dir: alternate; dur: 2000; loop: true; to: 1.2 1.2 1.2" data-info="En Etiopía aún existe bosque primario con árboles de café silvestres de hasta 9 metros."></a-entity>
+          </a-entity>
+        </a-entity>
+
+        <!-- Fogata mejorada -->
+        <a-entity position="0 0 -4">
+          <a-cylinder color="#4a2800" radius="0.5" height="0.15" position="0 0.075 0" material="roughness: 0.9" segments-radial="12"></a-cylinder>
+          <a-cylinder color="#6a3c0a" radius="0.45" height="0.1" position="0 0.15 0"></a-cylinder>
+          
+          <!-- Leña -->
+          <a-cylinder color="#5c3d1a" radius="0.05" height="0.4" position="0.1 0.3 0.1" rotation="0 0 30" material="roughness: 0.9"></a-cylinder>
+          <a-cylinder color="#5c3d1a" radius="0.05" height="0.4" position="-0.15 0.3 -0.1" rotation="0 30 15" material="roughness: 0.9"></a-cylinder>
+          <a-cylinder color="#5c3d1a" radius="0.05" height="0.4" position="0.2 0.3 -0.1" rotation="0 -20 20" material="roughness: 0.9"></a-cylinder>
+          
+          <!-- Fuego con partículas -->
+          <a-entity particle-system="preset: fire; particleCount: 50; color: #ff6600, #ff3300; size: 0.1; opacity: 0.9; velocityValue: 0.03; area: 0.1 0.1 0.1; maxAge: 1.5; blending: additive"></a-entity>
+          
+          <a-light type="point" color="#ff6600" intensity="2.5" distance="10" position="0 0.5 0"></a-light>
+        </a-entity>
+
+        <!-- Panel informativo mejorado -->
+        <a-entity position="-2 2.8 -5">
+          <a-plane color="#1a0800" width="2.8" height="1.6" opacity="0.92" material="roughness: 0.8; emissive: #1a0800; emissiveIntensity: 0.2"></a-plane>
+          <a-plane color="#e07b39" width="2.7" height="0.02" position="0 0.8 0.02"></a-plane>
+          <a-text value="ETIOPÍA — Siglo IX" color="#f5c97a" align="center" width="2.6" position="0 0.4 0.02" font="https://cdn.aframe.io/fonts/Exo2Bold.fnt"></a-text>
+          <a-text value="El pastor Kaldi y sus cabras" color="#c5a882" align="center" width="2.5" position="0 0.1 0.02" scale="0.8 0.8 0.8" font="https://cdn.aframe.io/fonts/Exo2Bold.fnt"></a-text>
+          <a-text value="descubren el café silvestre" color="#c5a882" align="center" width="2.5" position="0 -0.2 0.02" scale="0.8 0.8 0.8" font="https://cdn.aframe.io/fonts/Exo2Bold.fnt"></a-text>
+          <a-text value="en las colinas de Kaffa." color="#c5a882" align="center" width="2.5" position="0 -0.5 0.02" scale="0.8 0.8 0.8" font="https://cdn.aframe.io/fonts/Exo2Bold.fnt"></a-text>
+        </a-entity>
+      </a-entity>
+
+      <!-- ESCENA 1 - ARABIA MEJORADA -->
+      <a-entity id="scene-1" visible="false">
+        <a-sky color="#0a0515"></a-sky>
+
+        <!-- Suelo desértico -->
+        <a-plane rotation="-90 0 0" width="200" height="200"
+          material="color: #c8a870; roughness: 0.9; metalness: 0; emissive: #8a5a3a; emissiveIntensity: 0.05"
+          shadow="receive: true">
+        </a-plane>
+
+        <!-- Estrellas mejoradas -->
+        <a-entity id="stars-1" particle-system="preset: dust; particleCount: 500; color: #ffffff, #ffffcc; size: 0.05; opacity: 1; velocityValue: 0; area: 100 50 100; maxAge: 100"></a-entity>
+
+        <!-- Mezquita/Edificio árabe mejorado -->
+        <a-entity position="-8 0 -20">
+          <!-- Base -->
+          <a-box color="#c8a870" width="6" height="5" depth="6" position="0 2.5 0"
+            material="roughness: 0.9; emissive: #4a2a1a; emissiveIntensity: 0.1" shadow="cast: true; receive: true"></a-box>
+          
+          <!-- Detalles arquitectónicos -->
+          <a-entity position="0 5.5 0">
+            <a-torus color="#d4b88a" radius="1.5" radius-tubular="0.1" rotation="0 0 90"></a-torus>
+            <a-cone color="#d4b88a" radius-bottom="1.2" height="2" position="0 1 0"></a-cone>
+            <a-sphere color="#f5e6c8" radius="0.3" position="0 2.2 0" material="emissive: #f5e6c8; emissiveIntensity: 0.3"></a-sphere>
+          </a-entity>
+          
+          <!-- Columnas -->
+          <a-cylinder color="#c8a870" radius="0.3" height="4" position="2 2 2.5" material="roughness: 0.8"></a-cylinder>
+          <a-cylinder color="#c8a870" radius="0.3" height="4" position="-2 2 2.5" material="roughness: 0.8"></a-cylinder>
+          <a-cylinder color="#c8a870" radius="0.3" height="4" position="2 2 -2.5" material="roughness: 0.8"></a-cylinder>
+          <a-cylinder color="#c8a870" radius="0.3" height="4" position="-2 2 -2.5" material="roughness: 0.8"></a-cylinder>
+          
+          <!-- Arcos -->
+          <a-torus color="#b8955a" radius="1" radius-tubular="0.1" position="0 3 3.1" arc="180" rotation="90 0 0"></a-torus>
+          <a-torus color="#b8955a" radius="1" radius-tubular="0.1" position="0 3 -3.1" arc="180" rotation="90 0 180"></a-torus>
+        </a-entity>
+
+        <!-- Mercado/Caravana -->
+        <a-entity position="3 0 -8">
+          <!-- Alfombras -->
+          <a-plane color="#8B4513" width="4" height="0.1" position="0 2.5 0" rotation="-90 0 0"></a-plane>
+          <a-plane color="#c0392b" width="3.8" height="2.4" position="0 1.2 -1.5"
+            material="side: double; roughness: 0.9; emissive: #6a2a1a; emissiveIntensity: 0.1">
+          </a-plane>
+          
+          <!-- Mercancías -->
+          <a-entity position="-1.2 0.6 0" class="clickable" data-info="Yemen, siglo XV: Puerto de Moca. Primer gran comercio mundial de café.">
+            <a-box color="#8B6914" width="0.6" height="0.7" depth="0.5" material="roughness: 0.8; metalness: 0.1"></a-box>
+            <a-sphere color="#d4a574" radius="0.15" position="0.2 0.5 0.2"></a-sphere>
+          </a-entity>
+          
+          <a-entity position="0.5 0.6 0.2" class="clickable" data-info="Los árabes guardaban celosamente el secreto del café.">
+            <a-box color="#7a5c10" width="0.5" height="0.6" depth="0.5" material="roughness: 0.8"></a-box>
+            <a-cone color="#b8860b" radius-bottom="0.2" height="0.3" position="0 0.5 0"></a-cone>
+          </a-entity>
+
+          <!-- Lámpara de aceite -->
+          <a-entity position="1 0.8 -0.5" mixin="floating">
+            <a-cylinder color="#b8860b" radius="0.15" height="0.4" position="0 0.2 0" material="metalness: 0.8; roughness: 0.2"></a-cylinder>
+            <a-sphere color="#b8860b" radius="0.15" position="0 0.45 0" material="metalness: 0.8; roughness: 0.2"></a-sphere>
+            <a-cone color="#b8860b" radius-bottom="0.1" height="0.2" position="0 0.6 0" material="metalness: 0.8"></a-cone>
+            <a-light type="point" color="#ffaa00" intensity="0.8" distance="5"></a-light>
+          </a-entity>
+        </a-entity>
+
+        <!-- Panel informativo -->
+        <a-entity position="0 3.5 -7">
+          <a-plane color="#0a0515" width="3.3" height="1.6" opacity="0.94" material="roughness:0.8"></a-plane>
+          <a-plane color="#e07b39" width="3.2" height="0.02" position="0 0.75 0.02"></a-plane>
+          <a-text value="ARABIA — Siglo XV" color="#f5c97a" align="center" width="3.1" position="0 0.3 0.02" font="https://cdn.aframe.io/fonts/Exo2Bold.fnt"></a-text>
+          <a-text value="Yemen y el Puerto de Moca" color="#c5a882" align="center" width="3" position="0 -0.1 0.02" scale="0.9 0.9 0.9"></a-text>
+          <a-text value="Las primeras casas de café del mundo" color="#c5a882" align="center" width="3" position="0 -0.5 0.02" scale="0.9 0.9 0.9"></a-text>
+        </a-entity>
+      </a-entity>
+
+      <!-- ESCENA 2 - CULTIVO MEJORADA -->
+      <a-entity id="scene-2" visible="false">
+        <a-sky color="#87CEEB"></a-sky>
+
+        <!-- Sol mejorado -->
+        <a-entity position="50 80 -200">
+          <a-sphere radius="15" color="#FFF9C4" material="emissive: #FFF9C4; emissiveIntensity: 1.5; roughness: 0.2"></a-sphere>
+          <a-light type="directional" color="#fff5cc" intensity="1.5" position="0 0 0"></a-light>
+        </a-entity>
+
+        <!-- Nubes -->
+        <a-entity position="0 20 -50">
+          <a-sphere color="#ffffff" radius="3.5" material="opacity:0.9; roughness: 0.1" position="0 0 0"></a-sphere>
+          <a-sphere color="#ffffff" radius="3" material="opacity:0.85" position="4 -0.5 0"></a-sphere>
+          <a-sphere color="#ffffff" radius="2.5" material="opacity:0.8" position="-3 -0.3 0"></a-sphere>
+          <a-sphere color="#ffffff" radius="2" material="opacity:0.75" position="1.5 0.5 2"></a-sphere>
+        </a-entity>
+
+        <!-- Plantación de café mejorada -->
+        <a-entity id="coffee-rows">
+          <a-entity position="-6 0 -4">
+            <a-entity position="0 0 0">
+              <a-cylinder color="#5c2d0a" radius="0.1" height="1.8" position="0 0.9 0" segments-radial="8"></a-cylinder>
+              <a-sphere color="#2d5a1e" radius="0.8" position="0 1.9 0" material="roughness: 0.9" segments-width="24"></a-sphere>
+              <a-sphere color="#3a7228" radius="0.6" position="0.4 2.1 0.3" segments-width="16"></a-sphere>
+              <a-sphere color="#3a7228" radius="0.6" position="-0.3 2.0 -0.4" segments-width="16"></a-sphere>
+              <a-entity class="clickable" geometry="primitive: sphere; radius: 0.09" material="color: #c0392b; roughness: 0.3" position="0.4 1.5 0.3" animation="property: scale; dir: alternate; dur: 2000; loop: true; to: 1.2 1.2 1.2" data-info="Los cafetales se plantan en filas llamadas calles. Cada planta se siembra aproximadamente a 1 metro de distancia."></a-entity>
+            </a-entity>
+
+            <a-entity position="1.5 0 0">
+              <a-cylinder color="#5c2d0a" radius="0.09" height="1.7" position="0 0.85 0" segments-radial="8"></a-cylinder>
+              <a-sphere color="#336b22" radius="0.75" position="0 1.8 0" material="roughness: 0.9" segments-width="22"></a-sphere>
+              <a-sphere color="#4a8b32" radius="0.55" position="-0.4 1.9 0.2" segments-width="16"></a-sphere>
+              <a-entity class="clickable" geometry="primitive: sphere; radius: 0.08" material="color: #e74c3c; roughness: 0.4" position="-0.35 1.4 0.25" animation="property: scale; dir: alternate; dur: 1800; loop: true; to: 1.15 1.15 1.15" data-info="La altitud ideal para el café arábica es entre 1.200 y 2.000 metros. A mayor altura, mejor calidad."></a-entity>
+            </a-entity>
+          </a-entity>
+
+          <a-entity position="-6 0 -6">
+            <a-entity position="0 0 0">
+              <a-cylinder color="#4a2308" radius="0.1" height="1.7" position="0 0.85 0" segments-radial="8"></a-cylinder>
+              <a-sphere color="#3a7228" radius="0.8" position="0 1.8 0" material="roughness: 0.9" segments-width="24"></a-sphere>
+              <a-entity class="clickable" geometry="primitive: sphere; radius: 0.08" material="color: #e74c3c; roughness: 0.4" position="0.35 1.4 0.3" animation="property: scale; dir: alternate; dur: 2200; loop: true; to: 1.18 1.18 1.18" data-info="La planta de café florece con flores blancas semejantes al jazmín. Un árbol puede vivir más de 100 años."></a-entity>
+            </a-entity>
+
+            <a-entity position="1.5 0 0">
+              <a-cylinder color="#5c2d0a" radius="0.08" height="1.6" position="0 0.8 0" segments-radial="8"></a-cylinder>
+              <a-sphere color="#2d5a1e" radius="0.75" position="0 1.7 0" material="roughness: 0.9" segments-width="22"></a-sphere>
+            </a-entity>
+
+            <a-entity position="3 0 0">
+              <a-cylinder color="#4a2308" radius="0.11" height="1.8" position="0 0.9 0" segments-radial="8"></a-cylinder>
+              <a-sphere color="#336b22" radius="0.82" position="0 1.9 0" material="roughness: 0.9" segments-width="24"></a-sphere>
+              <a-entity class="clickable" geometry="primitive: sphere; radius: 0.09" material="color: #c0392b; roughness: 0.3" position="-0.4 1.5 0.3" animation="property: scale; dir: alternate; dur: 1900; loop: true; to: 1.2 1.2 1.2" data-info="Colombia es uno de los grandes productores mundiales. Su café es 100 por ciento arábica lavado."></a-entity>
+            </a-entity>
+          </a-entity>
+        </a-entity>
+
+        <!-- Equipamiento de procesamiento mejorado -->
+        <a-entity position="3 0 -3">
+          <a-entity class="clickable" data-info="La pulpadora separa la cereza de los granos. Es el primer paso del beneficio húmedo del café.">
+            <a-box color="#7a5c10" width="0.9" height="0.7" depth="0.7" position="0 0.35 0" material="roughness: 0.7; metalness: 0.3"></a-box>
+            <a-cylinder color="#5c4a2a" radius="0.3" height="0.4" position="0 0.75 0" material="roughness: 0.5; metalness: 0.5"></a-cylinder>
+            <a-cone color="#5c4a2a" radius-bottom="0.2" height="0.3" position="0 1.05 0"></a-cone>
+          </a-entity>
+
+          <a-entity position="1.5 0.4 0" class="clickable" data-info="Tanque de fermentación: los granos se sumergen entre 24 y 48 horas.">
+            <a-cylinder color="#5c4a2a" radius="0.6" height="0.9" position="0 0.45 0" material="roughness: 0.6; metalness: 0.2"></a-cylinder>
+            <a-torus color="#8a6a3a" radius="0.6" radius-tubular="0.05" position="0 0.9 0" rotation="0 0 90"></a-torus>
+          </a-entity>
+
+          <a-entity position="3 0.8 0" class="clickable" data-info="Camas africanas de secado: los granos se secan al sol de 2 a 4 semanas.">
+            <a-box color="#c8a850" width="1.6" height="0.1" depth="0.9" position="0 0.05 0" material="roughness: 1"></a-box>
+            <a-cylinder color="#a88a40" radius="0.05" height="0.8" position="-0.6 0.45 -0.3"></a-cylinder>
+            <a-cylinder color="#a88a40" radius="0.05" height="0.8" position="0.6 0.45 -0.3"></a-cylinder>
+            <a-cylinder color="#a88a40" radius="0.05" height="0.8" position="-0.6 0.45 0.3"></a-cylinder>
+            <a-cylinder color="#a88a40" radius="0.05" height="0.8" position="0.6 0.45 0.3"></a-cylinder>
+          </a-entity>
+        </a-entity>
+
+        <!-- Panel informativo -->
+        <a-entity position="0 3.8 -6">
+          <a-plane color="#0a1f05" width="3.5" height="1.6" opacity="0.92" material="roughness:0.8"></a-plane>
+          <a-plane color="#a8e878" width="3.4" height="0.02" position="0 0.75 0.02"></a-plane>
+          <a-text value="CULTIVO DEL CAFÉ" color="#a8e878" align="center" width="3.3" position="0 0.3 0.02" font="https://cdn.aframe.io/fonts/Exo2Bold.fnt"></a-text>
+          <a-text value="De la cereza al grano verde" color="#ffffff" align="center" width="3.2" position="0 -0.1 0.02" scale="0.9 0.9 0.9"></a-text>
+          <a-text value="cosecha, pulpado, fermentación y secado" color="#c5a882" align="center" width="3.2" position="0 -0.5 0.02" scale="0.8 0.8 0.8"></a-text>
+        </a-entity>
+      </a-entity>
+
+      <!-- ESCENA 3 - TOSTADO MEJORADA -->
+      <a-entity id="scene-3" visible="false">
+        <a-sky color="#0d0500"></a-sky>
+
+        <!-- Suelo de piedra -->
+        <a-plane rotation="-90 0 0" width="20" height="20"
+          material="color: #2d1a08; roughness: 0.9; metalness: 0.1; emissive: #1a0a04; emissiveIntensity: 0.2"
+          shadow="receive: true">
+        </a-plane>
+
+        <!-- Paredes de la tostaduría -->
+        <a-box color="#1a0d04" width="14" height="5" depth="0.4" position="0 2.5 -7" material="roughness: 1; emissive: #0a0400; emissiveIntensity: 0.2"></a-box>
+        <a-box color="#1a0d04" width="0.4" height="5" depth="14" position="-7 2.5 0" material="roughness: 1"></a-box>
+        <a-box color="#1a0d04" width="0.4" height="5" depth="14" position="7 2.5 0" material="roughness: 1"></a-box>
+        <a-box color="#0d0804" width="14" height="0.4" depth="14" position="0 5 0" material="roughness: 1"></a-box>
+
+        <!-- Tostador mejorado -->
+        <a-entity position="-2 0 -4">
+          <!-- Base -->
+          <a-box color="#3d2810" width="2.2" height="0.9" depth="1.6" position="0 0.45 0" material="roughness: 0.8; metalness: 0.3"></a-box>
+          
+          <!-- Tambor giratorio -->
+          <a-cylinder class="clickable" color="#8B6914" radius="0.7" height="1.6"
+            rotation="0 0 0" position="0 1.5 0"
+            material="metalness: 0.9; roughness: 0.2; emissive: #5a3a0a; emissiveIntensity: 0.3"
+            animation="property: rotation; dur: 4000; easing: linear; loop: true; to: 0 360 0"
+            data-info="El tambor tostador gira a temperatura controlada. El tiempo y el calor definen el perfil de tueste y el sabor final.">
+          </a-cylinder>
+          
+          <!-- Puerta del tambor -->
+          <a-circle color="#5a3d14" radius="0.4" position="0.7 1.5 0" rotation="0 90 0" material="metalness: 0.8; roughness: 0.3"></a-circle>
+          
+          <!-- Chimenea -->
+          <a-cylinder color="#555" radius="0.15" height="2" position="0.8 2.8 0" material="roughness: 0.5; metalness: 0.7"></a-cylinder>
+          
+          <!-- Humo con partículas -->
+          <a-entity particle-system="preset: smoke; particleCount: 30; color: #888888, #aaaaaa; size: 0.3; opacity: 0.5; velocityValue: 0.02; area: 0.5 0.5 0.5; maxAge: 3; blending: normal"></a-entity>
+          
+          <!-- Fuego -->
+          <a-cone color="#ff4400" radius-bottom="0.4" height="0.7" position="0 0.3 0"
+            material="emissive: #ff2200; emissiveIntensity: 1.5"></a-cone>
+          <a-light type="point" color="#ff4400" intensity="3" distance="10" position="0 0.8 0"></a-light>
+        </a-entity>
+
+        <!-- Muestras de granos mejoradas -->
+        <a-entity position="2 0.5 -3">
+          <a-entity position="0 0 0" class="clickable" data-info="Grano verde o crudo: contiene clorofila, ácidos y precursores de sabor.">
+            <a-cylinder color="#7a9a50" radius="0.4" height="0.15" rotation="0 0 0" material="roughness: 0.7"></a-cylinder>
+            <a-text value="CRUDO" color="#7a9a50" align="center" width="0.9" position="0 0.3 0" scale="0.7 0.7 0.7"></a-text>
+          </a-entity>
+
+          <a-entity position="1.5 0 0" class="clickable" data-info="Tueste claro: acidez alta y cuerpo ligero.">
+            <a-cylinder color="#c8a030" radius="0.4" height="0.15" material="roughness: 0.7"></a-cylinder>
+            <a-text value="CLARO" color="#c8a030" align="center" width="0.9" position="0 0.3 0" scale="0.7 0.7 0.7"></a-text>
+          </a-entity>
+
+          <a-entity position="3 0 0" class="clickable" data-info="Tueste medio: equilibrio entre acidez, dulzor y cuerpo.">
+            <a-cylinder color="#8B5a14" radius="0.4" height="0.15" material="roughness: 0.7"></a-cylinder>
+            <a-text value="MEDIO" color="#8B5a14" align="center" width="0.9" position="0 0.3 0" scale="0.7 0.7 0.7"></a-text>
+          </a-entity>
+
+          <a-entity position="4.5 0 0" class="clickable" data-info="Tueste oscuro: sabor más intenso, menos acidez y notas ahumadas.">
+            <a-cylinder color="#2a1408" radius="0.4" height="0.15" material="roughness: 0.7"></a-cylinder>
+            <a-text value="OSCURO" color="#5a3010" align="center" width="1" position="0 0.3 0" scale="0.7 0.7 0.7"></a-text>
+          </a-entity>
+        </a-entity>
+
+        <!-- Molino de café -->
+        <a-entity position="4 0 -5" class="clickable" data-info="El molido también es clave: fino para espresso, medio para goteo y grueso para prensa francesa.">
+          <a-cylinder color="#4a2a10" radius="0.35" height="0.9" position="0 0.45 0"
             material="metalness: 0.7; roughness: 0.3"></a-cylinder>
-          <a-cone color="#b8860b" radius-bottom="0.12" radius-top="0.06" height="0.3" position="0 0.55 0"
-            material="metalness: 0.7; roughness: 0.3"></a-cone>
+          <a-cone color="#3a2010" radius-bottom="0.45" radius-top="0.35" height="0.6" position="0 1.1 0"></a-cone>
+          <a-cylinder color="#8B6914" radius="0.25" height="0.15" position="0 1.5 0"
+            animation="property: rotation; dur: 2000; easing: linear; loop: true; to: 0 360 0"
+            material="metalness: 0.9; roughness: 0.1"></a-cylinder>
         </a-entity>
 
-        <!-- Luz tienda -->
-        <a-light type="point" color="#f5a030" intensity="1.5" distance="10" position="0 2 0"></a-light>
-      </a-entity>
-
-      <!-- Caravana de camellos -->
-      <a-entity position="10 0 -12"
-        animation="property: position; dir: alternate; dur: 12000; easing: linear; loop: true; to: -5 0 -15">
-        <!-- Camello 1 -->
-        <a-box color="#c8a870" width="1" height="0.7" depth="1.5" position="0 0.8 0"></a-box>
-        <a-box color="#c8a870" width="0.4" height="0.6" depth="0.4" position="0.6 1.3 0"></a-box>
-        <!-- Joroba -->
-        <a-sphere color="#b8956a" radius="0.3" position="0 1.35 0"></a-sphere>
-        <!-- Carga de café -->
-        <a-box color="#8B6914" width="0.4" height="0.4" depth="0.6" position="0.4 1 -0.4"></a-box>
-        <a-box color="#7a5c10" width="0.4" height="0.4" depth="0.6" position="-0.4 1 -0.4"></a-box>
-
-        <!-- Camello 2 -->
-        <a-box color="#c8a870" width="1" height="0.7" depth="1.5" position="3 0.8 0"></a-box>
-        <a-box color="#c8a870" width="0.4" height="0.6" depth="0.4" position="3.6 1.3 0"></a-box>
-        <a-sphere color="#b8956a" radius="0.3" position="3 1.35 0"></a-sphere>
-        <a-box color="#8B6914" width="0.4" height="0.4" depth="0.6" position="3.4 1 -0.4"></a-box>
-      </a-entity>
-
-      <!-- Panel informativo -->
-      <a-entity position="0 3 -7">
-        <a-plane color="#0a0515" width="3" height="1.4" opacity="0.9" material="roughness:1"></a-plane>
-        <a-text value="ARABIA — Siglo XV\nYemen y el Puerto de Moca.\nLos árabes crean las primeras\ncasas de café del mundo."
-          color="#f5c97a" align="center" width="2.8" position="0 0 0.01"
-          font="https://cdn.aframe.io/fonts/Exo2Bold.fnt">
-        </a-text>
-      </a-entity>
-    </a-entity>
-
-    <!-- ═══════════════════════════════════════
-         ESCENA 2: CULTIVO — Finca cafetera
-    ════════════════════════════════════════ -->
-    <a-entity id="scene-2" visible="false">
-      <a-sky color="#87CEEB"></a-sky>
-
-      <!-- Cielo de día -->
-      <a-sphere radius="500" segments-width="32" segments-height="16"
-        material="shader: flat; color: #87CEEB; side: back">
-      </a-sphere>
-
-      <!-- Sol -->
-      <a-sphere position="50 80 -200" radius="15" color="#FFF9C4"
-        material="emissive: #FFF9C4; emissiveIntensity: 1">
-      </a-sphere>
-      <a-light type="directional" color="#fff5cc" intensity="1.2" position="1 3 1"></a-light>
-      <a-light type="ambient" color="#a8c878" intensity="0.5"></a-light>
-
-      <!-- Suelo verde finca -->
-      <a-plane rotation="-90 0 0" width="200" height="200"
-        material="color: #4a7c2a; roughness: 1">
-      </a-plane>
-
-      <!-- Montañas verdes -->
-      <a-entity position="0 0 -60">
-        <a-cone color="#2d5a1e" radius-bottom="80" height="50" position="0 0 -80" segments-radial="8"></a-cone>
-        <a-cone color="#3a7228" radius-bottom="60" height="38" position="40 0 -60" segments-radial="8"></a-cone>
-        <a-cone color="#254d18" radius-bottom="70" height="44" position="-50 0 -70" segments-radial="8"></a-cone>
-      </a-entity>
-
-      <!-- Nubes -->
-      <a-entity position="0 20 -50">
-        <a-sphere color="#ffffff" radius="3" position="0 0 0" material="opacity:0.9"></a-sphere>
-        <a-sphere color="#ffffff" radius="2.5" position="3.5 -0.5 0" material="opacity:0.85"></a-sphere>
-        <a-sphere color="#ffffff" radius="2" position="-3 -0.3 0" material="opacity:0.8"></a-sphere>
-      </a-entity>
-      <a-entity position="-15 22 -60"
-        animation="property: position; dir: alternate; dur: 15000; loop: true; to: 15 22 -60">
-        <a-sphere color="#f0f0f0" radius="2.5" position="0 0 0" material="opacity:0.8"></a-sphere>
-        <a-sphere color="#f0f0f0" radius="2" position="3 -0.3 0" material="opacity:0.75"></a-sphere>
-      </a-entity>
-
-      <!-- Filas de café en terraza -->
-      <a-entity id="coffee-rows">
-        <!-- Fila 1 -->
-        <a-entity position="-6 0 -4">
-          <a-entity position="0 0 0"><a-cylinder color="#5c2d0a" radius="0.08" height="1.6" position="0 0.8 0"></a-cylinder><a-sphere color="#2d5a1e" radius="0.7" position="0 1.7 0"></a-sphere><a-sphere class="clickable" color="#c0392b" radius="0.07" position="0.35 1.4 0.25" data-info="Los cafetales se plantan en filas llamadas 'calles'. Cada planta se siembra a 1 metro de distancia."></a-sphere></a-entity>
-          <a-entity position="1.5 0 0"><a-cylinder color="#5c2d0a" radius="0.08" height="1.5" position="0 0.75 0"></a-cylinder><a-sphere color="#336b22" radius="0.65" position="0 1.6 0"></a-sphere><a-sphere class="clickable" color="#e74c3c" radius="0.07" position="-0.3 1.3 0.2" data-info="La altitud ideal para el café arábica es entre 1.200 y 2.000 metros. A mayor altura, mejor calidad."></a-sphere></a-entity>
-          <a-entity position="3 0 0"><a-cylinder color="#5c2d0a" radius="0.09" height="1.7" position="0 0.85 0"></a-cylinder><a-sphere color="#2a5218" radius="0.75" position="0 1.75 0"></a-sphere><a-sphere class="clickable" color="#c0392b" radius="0.08" position="0.4 1.5 -0.2" data-info="La cosecha a mano (picking selectivo) toma solo las cerezas maduras. Es el método más costoso pero el mejor."></a-sphere></a-entity>
-          <a-entity position="4.5 0 0"><a-cylinder color="#5c2d0a" radius="0.08" height="1.4" position="0 0.7 0"></a-cylinder><a-sphere color="#2d5a1e" radius="0.6" position="0 1.55 0"></a-sphere></a-entity>
-        </a-entity>
-
-        <!-- Fila 2 -->
-        <a-entity position="-6 0 -6">
-          <a-entity position="0 0 0"><a-cylinder color="#4a2308" radius="0.08" height="1.5" position="0 0.75 0"></a-cylinder><a-sphere color="#3a7228" radius="0.7" position="0 1.6 0"></a-sphere><a-sphere class="clickable" color="#e74c3c" radius="0.07" position="0.3 1.3 0.3" data-info="La planta de café florece con flores blancas de jazmín. Un árbol puede vivir más de 100 años."></a-sphere></a-entity>
-          <a-entity position="1.5 0 0"><a-cylinder color="#5c2d0a" radius="0.07" height="1.4" position="0 0.7 0"></a-cylinder><a-sphere color="#2d5a1e" radius="0.65" position="0 1.5 0"></a-sphere></a-entity>
-          <a-entity position="3 0 0"><a-cylinder color="#4a2308" radius="0.09" height="1.6" position="0 0.8 0"></a-cylinder><a-sphere color="#336b22" radius="0.72" position="0 1.7 0"></a-sphere><a-sphere class="clickable" color="#c0392b" radius="0.08" position="-0.35 1.4 0.25" data-info="Colombia es el tercer productor mundial. Su café es 100% arábica lavado, reconocido por su suavidad."></a-sphere></a-entity>
-          <a-entity position="4.5 0 0"><a-cylinder color="#5c2d0a" radius="0.08" height="1.5" position="0 0.75 0"></a-cylinder><a-sphere color="#2a5218" radius="0.68" position="0 1.6 0"></a-sphere></a-entity>
-        </a-entity>
-
-        <!-- Fila 3 atrás -->
-        <a-entity position="-6 0 -8">
-          <a-entity position="0 0 0"><a-cylinder color="#5c2d0a" radius="0.1" height="1.8" position="0 0.9 0"></a-cylinder><a-sphere color="#2d5a1e" radius="0.8" position="0 1.9 0"></a-sphere></a-entity>
-          <a-entity position="2 0 0"><a-cylinder color="#4a2308" radius="0.09" height="1.7" position="0 0.85 0"></a-cylinder><a-sphere color="#3a7228" radius="0.75" position="0 1.8 0"></a-sphere></a-entity>
-          <a-entity position="4 0 0"><a-cylinder color="#5c2d0a" radius="0.08" height="1.6" position="0 0.8 0"></a-cylinder><a-sphere color="#2a5218" radius="0.7" position="0 1.7 0"></a-sphere></a-entity>
-          <a-entity position="6 0 0"><a-cylinder color="#4a2308" radius="0.09" height="1.75" position="0 0.875 0"></a-cylinder><a-sphere color="#336b22" radius="0.78" position="0 1.85 0"></a-sphere></a-entity>
+        <!-- Panel informativo -->
+        <a-entity position="2 3.8 -6">
+          <a-plane color="#0d0500" width="3.3" height="1.6" opacity="0.96" material="roughness:0.8"></a-plane>
+          <a-plane color="#f5a030" width="3.2" height="0.02" position="0 0.75 0.02"></a-plane>
+          <a-text value="EL TOSTADO" color="#f5a030" align="center" width="3.1" position="0 0.3 0.02" font="https://cdn.aframe.io/fonts/Exo2Bold.fnt"></a-text>
+          <a-text value="Del grano verde al aroma" color="#ffffff" align="center" width="3" position="0 -0.1 0.02" scale="0.9 0.9 0.9"></a-text>
+          <a-text value="El calor transforma el sabor" color="#c5a882" align="center" width="3" position="0 -0.5 0.02" scale="0.8 0.8 0.8"></a-text>
         </a-entity>
       </a-entity>
 
-      <!-- Trabajador cosechando -->
-      <a-entity position="-4 0 -4.5">
-        <!-- Cuerpo -->
-        <a-cylinder color="#8B4513" radius="0.18" height="1" position="0 0.5 0"></a-cylinder>
-        <!-- Cabeza con sombrero -->
-        <a-sphere color="#d4a574" radius="0.22" position="0 1.15 0"></a-sphere>
-        <a-cone color="#8B4513" radius-bottom="0.35" height="0.3" position="0 1.35 0" rotation="-10 0 0"></a-cone>
-        <!-- Brazo extendido -->
-        <a-cylinder color="#8B4513" radius="0.06" height="0.6" position="0.35 0.9 0" rotation="0 0 -60"></a-cylinder>
-        <!-- Canasto -->
-        <a-cylinder color="#d4a030" radius="0.2" height="0.3" position="0.7 0.75 0"
-          animation="property: rotation; dir: alternate; dur: 2000; loop: true; to: 0 15 0">
-        </a-cylinder>
-      </a-entity>
+      <!-- ESCENA 4 - COLOMBIA MEJORADA -->
+      <a-entity id="scene-4" visible="false">
+        <a-sky color="#87CEEB"></a-sky>
 
-      <!-- Herramientas / proceso -->
-      <a-entity position="3 0 -3">
-        <!-- Pulpadora -->
-        <a-box class="clickable" color="#7a5c10" width="0.8" height="0.6" depth="0.6" position="0 0.3 0"
-          data-info="La pulpadora separa la cereza de los granos. Primer paso del beneficio húmedo del café.">
-        </a-box>
-        <!-- Tanque de fermentación -->
-        <a-cylinder class="clickable" color="#5c4a2a" radius="0.5" height="0.8" position="1.5 0.4 0"
-          data-info="Tanque de fermentación: los granos se sumergen 24-48 horas para descomponer la miel y limpiarlos.">
-        </a-cylinder>
-        <!-- Camas de secado -->
-        <a-box class="clickable" color="#c8a850" width="1.5" height="0.05" depth="0.8" position="3 0.8 0"
-          material="roughness: 1"
-          data-info="Camas africanas de secado: los granos se secan al sol 2-4 semanas, revueltos constantemente.">
-        </a-box>
-      </a-entity>
+        <!-- Ambiente de montaña -->
+        <a-plane rotation="-90 0 0" width="200" height="200"
+          material="color: #3a6a1e; roughness: 0.9; emissive: #1a3a0a; emissiveIntensity: 0.1"
+          shadow="receive: true">
+        </a-plane>
 
-      <!-- Panel informativo -->
-      <a-entity position="0 3.5 -6">
-        <a-plane color="#0a1f05" width="3.2" height="1.4" opacity="0.88" material="roughness:1"></a-plane>
-        <a-text value="CULTIVO — El proceso del café\nFinca cafetera a 1.500 msnm.\nDe la cereza al grano verde:\ncosecha, pulpado, fermentación y secado."
-          color="#a8e878" align="center" width="3" position="0 0 0.01"
-          font="https://cdn.aframe.io/fonts/Exo2Bold.fnt">
-        </a-text>
-      </a-entity>
-    </a-entity>
-
-    <!-- ═══════════════════════════════════════
-         ESCENA 3: TOSTADO — El arte del tueste
-    ════════════════════════════════════════ -->
-    <a-entity id="scene-3" visible="false">
-      <a-sky color="#0d0500"></a-sky>
-
-      <!-- Suelo de tablas -->
-      <a-plane rotation="-90 0 0" width="20" height="20"
-        material="color: #2d1a08; roughness: 1">
-      </a-plane>
-
-      <!-- Paredes de la tostadora artesanal -->
-      <a-box color="#1a0d04" width="14" height="5" depth="0.3" position="0 2.5 -7"
-        material="roughness: 1">
-      </a-box>
-      <a-box color="#1a0d04" width="0.3" height="5" depth="14" position="-7 2.5 0"
-        material="roughness: 1">
-      </a-box>
-      <a-box color="#1a0d04" width="0.3" height="5" depth="14" position="7 2.5 0"
-        material="roughness: 1">
-      </a-box>
-      <a-box color="#0d0804" width="14" height="0.3" depth="14" position="0 5 0"
-        material="roughness: 1">
-      </a-box>
-
-      <!-- Tostadora grande (drum roaster) -->
-      <a-entity position="-2 0 -4">
-        <!-- Base -->
-        <a-box color="#3d2810" width="2" height="0.8" depth="1.5" position="0 0.4 0"></a-box>
-        <!-- Tambor giratorio -->
-        <a-cylinder class="clickable" color="#8B6914" radius="0.6" height="1.5"
-          rotation="0 0 90" position="0 1.4 0"
-          material="metalness: 0.8; roughness: 0.3"
-          animation="property: rotation; dur: 3000; easing: linear; loop: true; to: 0 0 -360"
-          data-info="El tambor tostador gira a 60 rpm a temperaturas de 180–230°C durante 8–15 minutos. La temperatura y el tiempo definen el perfil de tueste.">
-        </a-cylinder>
-        <!-- Chimenea -->
-        <a-cylinder color="#555" radius="0.1" height="1.5" position="0.8 2.4 0"></a-cylinder>
-        <!-- Humo -->
-        <a-sphere color="#888" radius="0.2" position="0.8 3.4 0"
-          material="opacity: 0.4"
-          animation="property: position; dur: 2000; loop: true; to: 1 5 0"
-          animation__scale="property: scale; dur: 2000; loop: true; to: 3 3 3"
-          animation__opacity="property: material.opacity; dur: 2000; loop: true; to: 0">
-        </a-sphere>
-        <!-- Calor / llama -->
-        <a-cone color="#ff4400" radius-bottom="0.3" height="0.6" position="0 0.5 0"
-          material="emissive: #ff2200; emissiveIntensity: 1"
-          animation="property: scale; dir: alternate; dur: 200; loop: true; to: 1.1 0.9 1.1">
-        </a-cone>
-        <a-light type="point" color="#ff4400" intensity="2.5" distance="8" position="0 1.5 0"></a-light>
-      </a-entity>
-
-      <!-- Granos en diferentes etapas -->
-      <a-entity position="2 0 -3">
-        <!-- Verde (crudo) -->
-        <a-entity>
-          <a-cylinder class="clickable" color="#7a9a50" radius="0.35" height="0.1"
-            rotation="-90 0 0" position="0 0.5 0"
-            data-info="Grano verde (crudo): contiene clorofílos, ácidos y precursores de sabor. Sin aroma de café.">
-          </a-cylinder>
-          <a-text value="CRUDO" color="#7a9a50" align="center" width="0.8" position="0 0.9 0" font="https://cdn.aframe.io/fonts/Exo2Bold.fnt"></a-text>
-        </a-entity>
-        <!-- Tueste claro -->
-        <a-entity position="1.2 0 0">
-          <a-cylinder class="clickable" color="#c8a030" radius="0.35" height="0.1"
-            rotation="-90 0 0" position="0 0.5 0"
-            data-info="Tueste claro (Cinnamon/City): 196°C. Acidez alta, cuerpo ligero. Ideal para cafés de especialidad.">
-          </a-cylinder>
-          <a-text value="CLARO" color="#c8a030" align="center" width="0.8" position="0 0.9 0" font="https://cdn.aframe.io/fonts/Exo2Bold.fnt"></a-text>
-        </a-entity>
-        <!-- Tueste medio -->
-        <a-entity position="2.4 0 0">
-          <a-cylinder class="clickable" color="#8B5a14" radius="0.35" height="0.1"
-            rotation="-90 0 0" position="0 0.5 0"
-            data-info="Tueste medio (Full City): 210°C. Balance entre acidez, cuerpo y dulzor. El más popular en el mundo.">
-          </a-cylinder>
-          <a-text value="MEDIO" color="#8B5a14" align="center" width="0.8" position="0 0.9 0" font="https://cdn.aframe.io/fonts/Exo2Bold.fnt"></a-text>
-        </a-entity>
-        <!-- Tueste oscuro -->
-        <a-entity position="3.6 0 0">
-          <a-cylinder class="clickable" color="#2a1408" radius="0.35" height="0.1"
-            rotation="-90 0 0" position="0 0.5 0"
-            data-info="Tueste oscuro (French/Italian): 225°C. Aceites en superficie, sabor ahumado, baja acidez. Usado en espresso.">
-          </a-cylinder>
-          <a-text value="OSCURO" color="#5a3010" align="center" width="0.9" position="0 0.9 0" font="https://cdn.aframe.io/fonts/Exo2Bold.fnt"></a-text>
-        </a-entity>
-      </a-entity>
-
-      <!-- Molino de café -->
-      <a-entity position="4 0 -5" class="clickable"
-        data-info="El molido es crucial: fino para espresso, medio para goteo, grueso para prensa francesa. Moler justo antes de preparar.">
-        <a-cylinder color="#4a2a10" radius="0.3" height="0.8" position="0 0.4 0"
-          material="metalness: 0.6; roughness: 0.4"></a-cylinder>
-        <a-cone color="#3a2010" radius-bottom="0.4" radius-top="0.3" height="0.5" position="0 1.05 0"></a-cone>
-        <a-cylinder color="#8B6914" radius="0.2" height="0.1" position="0 1.35 0"
-          animation="property: rotation; dur: 1000; easing: linear; loop: true; to: 0 360 0"
-          material="metalness: 0.8">
-        </a-cylinder>
-      </a-entity>
-
-      <!-- Tazas de café -->
-      <a-entity position="-4 0.8 -2">
-        <a-entity>
-          <a-cylinder color="#1a0a04" radius="0.2" height="0.25" position="0 0.125 0"
-            material="metalness: 0.1; roughness: 0.9">
-          </a-cylinder>
-          <a-torus color="#1a0a04" radius="0.22" radius-tubular="0.04" position="0.3 0.1 0"
-            rotation="0 0 90">
-          </a-torus>
-          <!-- Café dentro -->
-          <a-cylinder color="#3d1a04" radius="0.18" height="0.02" position="0 0.23 0"></a-cylinder>
-        </a-entity>
-        <a-entity position="0.7 0 0">
-          <a-cylinder color="#1a0a04" radius="0.2" height="0.25" position="0 0.125 0"
-            material="metalness: 0.1; roughness: 0.9">
-          </a-cylinder>
-          <a-torus color="#1a0a04" radius="0.22" radius-tubular="0.04" position="0.3 0.1 0"
-            rotation="0 0 90">
-          </a-torus>
-          <a-cylinder color="#3d1a04" radius="0.18" height="0.02" position="0 0.23 0"></a-cylinder>
-        </a-entity>
-      </a-entity>
-
-      <!-- Luces ambiente tostadora -->
-      <a-light type="ambient" color="#1a0a04" intensity="0.8"></a-light>
-      <a-light type="point" color="#ff6600" intensity="1" distance="15" position="0 3 -3"></a-light>
-
-      <!-- Panel informativo -->
-      <a-entity position="2 3.5 -6">
-        <a-plane color="#0d0500" width="3" height="1.4" opacity="0.92" material="roughness:1"></a-plane>
-        <a-text value="EL TOSTADO — Siglo XVI al XXI\nReacción de Maillard: 180–230°C\ntransforman el grano verde\nen el aroma y sabor del café."
-          color="#f5a030" align="center" width="2.8" position="0 0 0.01"
-          font="https://cdn.aframe.io/fonts/Exo2Bold.fnt">
-        </a-text>
-      </a-entity>
-    </a-entity>
-
-    <!-- ═══════════════════════════════════════
-         ESCENA 4: COLOMBIA — El café hoy
-    ════════════════════════════════════════ -->
-    <a-entity id="scene-4" visible="false">
-      <a-sky color="#87CEEB"></a-sky>
-      <a-light type="ambient" color="#b8d8f0" intensity="0.7"></a-light>
-      <a-light type="directional" color="#ffffff" intensity="1" position="1 3 1"></a-light>
-
-      <!-- Suelo -->
-      <a-plane rotation="-90 0 0" width="200" height="200"
-        material="color: #3a6a1e; roughness: 1">
-      </a-plane>
-
-      <!-- Montañas Andes colombianos -->
-      <a-entity position="0 0 -50">
-        <a-cone color="#1e4010" radius-bottom="70" height="55" position="0 0 -80" segments-radial="10"></a-cone>
-        <a-cone color="#2a5a18" radius-bottom="55" height="42" position="40 0 -60" segments-radial="10"></a-cone>
-        <a-cone color="#163408" radius-bottom="65" height="50" position="-50 0 -70" segments-radial="10"></a-cone>
-        <!-- Nieves eternas -->
-        <a-cone color="#f0f8ff" radius-bottom="15" height="12" position="0 55 -80"></a-cone>
-        <a-cone color="#e8f4ff" radius-bottom="10" height="9" position="40 42 -60"></a-cone>
-      </a-entity>
-
-      <!-- Casa campesina colombiana -->
-      <a-entity position="-4 0 -8">
-        <!-- Paredes -->
-        <a-box color="#e8d5b0" width="4" height="3" depth="3" position="0 1.5 0"
-          material="roughness: 0.9">
-        </a-box>
-        <!-- Techo de bahareque -->
-        <a-cone color="#8B4513" radius-bottom="2.8" height="2" position="0 3.5 0"
-          segments-radial="4" rotation="0 45 0">
-        </a-cone>
-        <!-- Puerta -->
-        <a-box color="#5c2d0a" width="0.7" height="1.5" depth="0.05" position="0 0.75 1.51">
-        </a-box>
-        <!-- Ventana -->
-        <a-box color="#87CEEB" width="0.6" height="0.5" depth="0.05" position="1.2 1.8 1.51"
-          material="opacity: 0.7">
-        </a-box>
-        <!-- Corredor -->
-        <a-box color="#c8a870" width="5" height="0.1" depth="1" position="0 3 2"
-          material="roughness: 1">
-        </a-box>
-        <a-cylinder color="#5c2d0a" radius="0.08" height="3" position="-2 1.5 2.5"></a-cylinder>
-        <a-cylinder color="#5c2d0a" radius="0.08" height="3" position="2 1.5 2.5"></a-cylinder>
-
-        <!-- Luz casita -->
-        <a-light type="point" color="#f5c97a" intensity="0.8" distance="10" position="0 2 1.5"></a-light>
-      </a-entity>
-
-      <!-- Símbolo Juan Valdez simplificado -->
-      <a-entity position="3 0 -5">
-        <!-- Figura -->
-        <a-cylinder color="#7a5c10" radius="0.22" height="1.1" position="0 0.55 0"></a-cylinder>
-        <a-sphere color="#d4a574" radius="0.25" position="0 1.25 0"></a-sphere>
-        <!-- Sombrero -->
-        <a-cylinder color="#1a0d04" radius="0.3" height="0.08" position="0 1.48 0"></a-cylinder>
-        <a-cone color="#1a0d04" radius-bottom="0.25" height="0.35" position="0 1.65 0"></a-cone>
-        <!-- Mula al lado -->
-        <a-box color="#8B7355" width="0.8" height="0.6" depth="1.2" position="1.2 0.6 0"></a-box>
-        <a-box color="#8B7355" width="0.35" height="0.5" depth="0.35" position="1.7 1 0"></a-box>
-        <!-- Sacos en la mula -->
-        <a-box color="#5c3d0a" width="0.4" height="0.4" depth="0.5" position="0.9 1 -0.3"></a-box>
-        <a-box color="#4a2d08" width="0.4" height="0.4" depth="0.5" position="1.5 1 -0.3"></a-box>
-      </a-entity>
-
-      <!-- Estadísticas mundiales interactivas -->
-      <a-entity position="0 1.5 -6">
-        <!-- Tarjeta Colombia -->
-        <a-entity position="-3 0 0">
-          <a-plane class="clickable" color="#c8102e" width="2" height="1.4" position="0 0 0"
-            data-info="Colombia: 3er productor mundial. 900.000 familias cafeteras. Eje cafetero: Caldas, Risaralda, Quindío. Café 100% arábica lavado.">
-          </a-plane>
-          <a-text value="🇨🇴 COLOMBIA\n3er productor\n~14 millones sacos\n100% Arábica"
-            color="#ffffff" align="center" width="1.8" position="0 0 0.01"
-            font="https://cdn.aframe.io/fonts/Exo2Bold.fnt">
-          </a-text>
+        <!-- Montañas -->
+        <a-entity position="0 0 -50">
+          <a-cone color="#1e4010" radius-bottom="70" height="60" position="0 0 -80" segments-radial="32"></a-cone>
+          <a-cone color="#2a5a18" radius-bottom="55" height="45" position="40 0 -60" segments-radial="24"></a-cone>
+          <a-cone color="#163408" radius-bottom="65" height="55" position="-50 0 -70" segments-radial="24"></a-cone>
+          <a-cone color="#f0f8ff" radius-bottom="15" height="15" position="0 55 -80" material="emissive: #ffffff; emissiveIntensity: 0.2"></a-cone>
+          <a-cone color="#e8f4ff" radius-bottom="10" height="10" position="40 42 -60" material="emissive: #ffffff; emissiveIntensity: 0.2"></a-cone>
         </a-entity>
 
-        <!-- Tarjeta Brasil -->
-        <a-entity position="0 0 0">
-          <a-plane class="clickable" color="#009c3b" width="2" height="1.4" position="0 0 0"
-            data-info="Brasil: Mayor productor mundial por 150 años. ~65 millones sacos/año. Café robusta y arábica. Cerrado, Sul de Minas, Bahía.">
-          </a-plane>
-          <a-text value="🇧🇷 BRASIL\n1er productor\n~65 millones sacos\nArábica + Robusta"
-            color="#ffffff" align="center" width="1.8" position="0 0 0.01"
-            font="https://cdn.aframe.io/fonts/Exo2Bold.fnt">
-          </a-text>
+        <!-- Finca cafetera mejorada -->
+        <a-entity position="-4 0 -8">
+          <!-- Casa principal -->
+          <a-box color="#e8d5b0" width="4.5" height="3.5" depth="3.5" position="0 1.75 0"
+            material="roughness: 0.8" shadow="cast: true; receive: true"></a-box>
+          
+          <!-- Techo -->
+          <a-cone color="#8B4513" radius-bottom="3.2" height="2.5" position="0 4 0" segments-radial="8" rotation="0 45 0"></a-cone>
+          
+          <!-- Puertas y ventanas -->
+          <a-box color="#5c2d0a" width="0.8" height="1.8" depth="0.1" position="0 0.9 1.76"></a-box>
+          <a-box color="#87CEEB" width="0.7" height="0.6" depth="0.1" position="1.4 2 1.76" material="opacity: 0.8; transparent: true"></a-box>
+          <a-box color="#87CEEB" width="0.7" height="0.6" depth="0.1" position="-1.4 2 1.76" material="opacity: 0.8; transparent: true"></a-box>
+          
+          <!-- Portal -->
+          <a-box color="#c8a870" width="5" height="0.1" depth="1.2" position="0 3.5 2" material="roughness: 1"></a-box>
+          <a-cylinder color="#5c2d0a" radius="0.1" height="3.5" position="-2 1.75 2.5"></a-cylinder>
+          <a-cylinder color="#5c2d0a" radius="0.1" height="3.5" position="2 1.75 2.5"></a-cylinder>
         </a-entity>
 
-        <!-- Tarjeta Vietnam -->
-        <a-entity position="3 0 0">
-          <a-plane class="clickable" color="#da251d" width="2" height="1.4" position="0 0 0"
-            data-info="Vietnam: 2do productor. ~30 millones sacos. Especialista en Robusta. Impulsor del café instantáneo mundial.">
-          </a-plane>
-          <a-text value="🇻🇳 VIETNAM\n2do productor\n~30 millones sacos\n95% Robusta"
-            color="#ffffff" align="center" width="1.8" position="0 0 0.01"
-            font="https://cdn.aframe.io/fonts/Exo2Bold.fnt">
-          </a-text>
+        <!-- Banderas de países productores -->
+        <a-entity position="0 2 -6">
+          <a-entity position="-3 0 0" class="clickable" data-info="Colombia: gran tradición cafetera, miles de familias productoras.">
+            <a-plane color="#FCD116" width="1.8" height="1.2"></a-plane>
+            <a-plane color="#003893" width="1.8" height="0.4" position="0 -0.4 0.01"></a-plane>
+            <a-plane color="#CE1126" width="1.8" height="0.4" position="0 0.4 0.01"></a-plane>
+            <a-text value="COLOMBIA" color="#ffffff" align="center" width="1.8" position="0 -0.8 0.01" scale="0.6 0.6 0.6"></a-text>
+          </a-entity>
+
+          <a-entity position="0 0 0" class="clickable" data-info="Brasil es uno de los líderes globales en producción de café.">
+            <a-plane color="#009c3b" width="1.8" height="1.2"></a-plane>
+            <a-circle color="#ffdf00" radius="0.35" position="0 0 0.01"></a-circle>
+            <a-plane color="#002776" width="0.4" height="0.4" position="0 0 0.02" rotation="0 0 45"></a-plane>
+            <a-text value="BRASIL" color="#ffffff" align="center" width="1.8" position="0 -0.8 0.02" scale="0.6 0.6 0.6"></a-text>
+          </a-entity>
+
+          <a-entity position="3 0 0" class="clickable" data-info="Vietnam es muy importante en la producción de café robusta.">
+            <a-plane color="#da251d" width="1.8" height="1.2"></a-plane>
+            <a-circle color="#ffff00" radius="0.35" position="0 0 0.01"></a-circle>
+            <a-text value="VIETNAM" color="#ffffff" align="center" width="1.8" position="0 -0.8 0.02" scale="0.6 0.6 0.6"></a-text>
+          </a-entity>
+        </a-entity>
+
+        <!-- Café de especialidad -->
+        <a-entity position="0 0 -3" mixin="floating">
+          <a-box class="clickable" color="#2d1a08" width="4.2" height="1.2" depth="0.9" position="0 0.6 0"
+            data-info="El café de especialidad destaca el origen, la trazabilidad y la calidad sensorial del grano."></a-box>
+          <a-text value="SPECIALTY COFFEE" color="#f5c97a" align="center" width="4" position="0 0.6 0.5" scale="0.9 0.9 0.9"></a-text>
+        </a-entity>
+
+        <!-- Panel informativo -->
+        <a-entity position="0 4.5 -7">
+          <a-plane color="#0a1f05" width="3.8" height="1.6" opacity="0.94" material="roughness:0.8"></a-plane>
+          <a-plane color="#7dff5a" width="3.7" height="0.02" position="0 0.75 0.02"></a-plane>
+          <a-text value="CAFÉ HOY — Siglo XXI" color="#7dff5a" align="center" width="3.6" position="0 0.3 0.02" font="https://cdn.aframe.io/fonts/Exo2Bold.fnt"></a-text>
+          <a-text value="Paisaje Cultural Cafetero" color="#ffffff" align="center" width="3.5" position="0 -0.1 0.02" scale="0.9 0.9 0.9"></a-text>
+          <a-text value="Tradición y café de especialidad" color="#c5a882" align="center" width="3.5" position="0 -0.5 0.02" scale="0.8 0.8 0.8"></a-text>
+        </a-entity>
+
+        <!-- Texto flotante -->
+        <a-entity position="5 2.5 -4"
+          animation="property: rotation; dur: 30000; easing: linear; loop: true; to: 0 360 0">
+          <a-text value="Specialty" color="#f5c97a" align="center" width="1.5" position="0 0.5 0"></a-text>
+          <a-text value="Origen" color="#e07b39" align="center" width="1.2" position="0.9 0 0"></a-text>
+          <a-text value="Terroir" color="#a8e878" align="center" width="1.2" position="-0.6 -0.5 0"></a-text>
         </a-entity>
       </a-entity>
-
-      <!-- Café especial moderno - Bar de café -->
-      <a-entity position="0 0 -3">
-        <!-- Barra -->
-        <a-box class="clickable" color="#2d1a08" width="4" height="1" depth="0.8" position="0 0.5 0"
-          data-info="Café de especialidad: puntaje SCA >80 puntos. Origen único, trazabilidad completa. Un movimiento global desde los años 2000.">
-        </a-box>
-        <!-- Máquina espresso -->
-        <a-box color="#c0c0c0" width="0.8" height="0.6" depth="0.5" position="-1 1.3 0"
-          material="metalness: 0.9; roughness: 0.2">
-        </a-box>
-        <a-cylinder color="#888" radius="0.12" height="0.4" position="-0.7 1.1 0.2"></a-cylinder>
-        <!-- Taza espresso -->
-        <a-cylinder color="#fff" radius="0.12" height="0.1" position="0.5 1.05 0"
-          material="metalness: 0.1; roughness: 0.5">
-        </a-cylinder>
-      </a-entity>
-
-      <!-- Panel informativo -->
-      <a-entity position="0 4.5 -7">
-        <a-plane color="#0a1f05" width="3.5" height="1.4" opacity="0.9" material="roughness:1"></a-plane>
-        <a-text value="CAFÉ HOY — Siglo XXI\nPaisaje Cultural Cafetero:\nPatrimonio UNESCO 2011.\n2da materia prima más comerciada."
-          color="#7dff5a" align="center" width="3.3" position="0 0 0.01"
-          font="https://cdn.aframe.io/fonts/Exo2Bold.fnt">
-        </a-text>
-      </a-entity>
-
-      <!-- Nube de palabras flotante -->
-      <a-entity position="5 2.5 -4"
-        animation="property: rotation; dur: 20000; easing: linear; loop: true; to: 0 360 0">
-        <a-text value="Specialty" color="#f5c97a" align="center" width="1.2" position="0 0.5 0"></a-text>
-        <a-text value="Origen" color="#e07b39" align="center" width="1" position="0.8 0 0"></a-text>
-        <a-text value="Terroir" color="#a8e878" align="center" width="1" position="-0.5 -0.5 0"></a-text>
-      </a-entity>
-    </a-entity>
-
-  </a-scene>
-</div>
-
-<!-- ══════════════════════════════════════════════════════
-     GUÍA (fuera del landing, debajo del fold)
-══════════════════════════════════════════════════════ -->
-<div id="guide" style="
-  max-width: 800px; margin: 0 auto; padding: 4rem 2rem;
-  display: none;
-">
-  <h2 style="font-family:'Playfair Display',serif; color:#f5c97a; font-size:2rem; margin-bottom:1.5rem;">
-    Guía de la Experiencia
-  </h2>
-  <div style="display:grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap:1.5rem;">
-    <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(224,123,57,0.2); border-radius:8px; padding:1.2rem;">
-      <div style="font-size:2rem;">🌍</div>
-      <h3 style="color:#e07b39; margin:0.5rem 0;">Etiopía - Siglo IX</h3>
-      <p style="color:#c5a882; font-size:0.85rem;">El origen mítico del café. Kaldi y sus cabras en las tierras de Kaffa.</p>
-    </div>
-    <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(224,123,57,0.2); border-radius:8px; padding:1.2rem;">
-      <div style="font-size:2rem;">🕌</div>
-      <h3 style="color:#e07b39; margin:0.5rem 0;">Arabia - Siglo XV</h3>
-      <p style="color:#c5a882; font-size:0.85rem;">Yemen y el Puerto de Moca. Las primeras casas de café del mundo.</p>
-    </div>
-    <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(224,123,57,0.2); border-radius:8px; padding:1.2rem;">
-      <div style="font-size:2rem;">🌿</div>
-      <h3 style="color:#e07b39; margin:0.5rem 0;">Cultivo</h3>
-      <p style="color:#c5a882; font-size:0.85rem;">De la cereza al grano: cosecha, pulpado, fermentación y secado.</p>
-    </div>
-    <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(224,123,57,0.2); border-radius:8px; padding:1.2rem;">
-      <div style="font-size:2rem;">🔥</div>
-      <h3 style="color:#e07b39; margin:0.5rem 0;">Tostado</h3>
-      <p style="color:#c5a882; font-size:0.85rem;">El arte del tueste: cómo temperatura y tiempo crean el sabor.</p>
-    </div>
-    <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(224,123,57,0.2); border-radius:8px; padding:1.2rem;">
-      <div style="font-size:2rem;">🌎</div>
-      <h3 style="color:#e07b39; margin:0.5rem 0;">Colombia Hoy</h3>
-      <p style="color:#c5a882; font-size:0.85rem;">Patrimonio UNESCO. Café de especialidad y el mercado global.</p>
-    </div>
+    </a-scene>
   </div>
-  <button class="btn btn-primary" style="margin-top:2rem;" onclick="startVR()">
-    ▶ Iniciar experiencia VR
-  </button>
-</div>
 
-<script>
-  // ── DATOS DE ESCENAS ──────────────────────────────────────
-  const scenes = [
-    {
-      id: 'scene-0',
-      title: '🌍 Etiopía — El origen',
-      desc: 'Siglo IX. La leyenda del pastor Kaldi y sus cabras en las colinas de Kaffa, donde crecían árboles de café silvestre.',
-      camPos: '0 1.6 0'
-    },
-    {
-      id: 'scene-1',
-      title: '🕌 Arabia — El comercio',
-      desc: 'Siglo XV. Yemen y el Puerto de Moca. Los árabes crean las primeras casas de café (Qahveh Khaneh) del mundo.',
-      camPos: '0 1.6 0'
-    },
-    {
-      id: 'scene-2',
-      title: '🌿 Cultivo — La finca',
-      desc: 'Finca cafetera a 1.500 msnm. De la cereza al grano verde: cosecha, pulpado, fermentación y secado al sol.',
-      camPos: '0 1.6 0'
-    },
-    {
-      id: 'scene-3',
-      title: '🔥 Tostado — El arte',
-      desc: 'La reacción de Maillard a 180–230°C transforma el grano verde en el aroma y sabor del café.',
-      camPos: '0 1.6 0'
-    },
-    {
-      id: 'scene-4',
-      title: '🌎 Colombia — Hoy',
-      desc: 'Paisaje Cultural Cafetero, Patrimonio UNESCO 2011. 3er productor mundial. El café de especialidad conquista el siglo XXI.',
-      camPos: '0 1.6 0'
+  <!-- GUÍA -->
+  <div id="guide">
+    <h2>Guía de la experiencia</h2>
+
+    <div class="guide-grid">
+      <div class="guide-card">
+        <div class="icon">🌍</div>
+        <h3>Etiopía</h3>
+        <p>El origen mítico del café y la leyenda del pastor Kaldi en las montañas de Kaffa.</p>
+      </div>
+
+      <div class="guide-card">
+        <div class="icon">🕌</div>
+        <h3>Arabia</h3>
+        <p>El café como comercio, cultura y encuentro social en Yemen y el puerto de Moca.</p>
+      </div>
+
+      <div class="guide-card">
+        <div class="icon">🌿</div>
+        <h3>Cultivo</h3>
+        <p>La finca, la cosecha, el beneficio húmedo y el secado del grano.</p>
+      </div>
+
+      <div class="guide-card">
+        <div class="icon">🔥</div>
+        <h3>Tostado</h3>
+        <p>El proceso térmico que convierte el grano verde en aroma, cuerpo y sabor.</p>
+      </div>
+
+      <div class="guide-card">
+        <div class="icon">🌎</div>
+        <h3>Colombia hoy</h3>
+        <p>Patrimonio, producción, café de especialidad y proyección global del café actual.</p>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" style="margin-top:2rem;" onclick="startVR()">
+      Iniciar experiencia VR
+    </button>
+  </div>
+
+  <script>
+    const scenes = [
+      {
+        id: 'scene-0',
+        title: '🌍 Etiopía — El origen',
+        desc: 'Siglo IX. La leyenda del pastor Kaldi y sus cabras en las colinas de Kaffa, donde crecían árboles de café silvestre.',
+        camPos: '0 1.7 0'
+      },
+      {
+        id: 'scene-1',
+        title: '🕌 Arabia — El comercio',
+        desc: 'Siglo XV. Yemen y el Puerto de Moca. Las primeras casas de café del mundo.',
+        camPos: '0 1.7 0'
+      },
+      {
+        id: 'scene-2',
+        title: '🌿 Cultivo — La finca',
+        desc: 'De la cereza al grano verde: cosecha, pulpado, fermentación y secado.',
+        camPos: '0 1.7 0'
+      },
+      {
+        id: 'scene-3',
+        title: '🔥 Tostado — El arte',
+        desc: 'El calor transforma el grano verde en el aroma y sabor característicos del café.',
+        camPos: '0 1.7 0'
+      },
+      {
+        id: 'scene-4',
+        title: '🌎 Colombia — Hoy',
+        desc: 'Tradición cafetera, café de especialidad y proyección global del siglo XXI.',
+        camPos: '0 1.7 0'
+      }
+    ];
+
+    let currentScene = 0;
+    let vrStarted = false;
+    let resetInfoTimeout = null;
+
+    function startVR() {
+      const landing = document.getElementById('landing');
+      const guide = document.getElementById('guide');
+
+      guide.style.display = 'none';
+      landing.classList.add('hidden');
+
+      setTimeout(() => {
+        landing.style.display = 'none';
+        document.getElementById('vr-container').classList.add('visible');
+        document.getElementById('scene-nav').classList.add('visible');
+        document.getElementById('close-btn').classList.add('visible');
+        document.getElementById('info-panel').classList.add('visible');
+        document.getElementById('xr-buttons').classList.add('visible');
+        document.getElementById('video-btn').classList.add('visible');
+        vrStarted = true;
+        loadScene(0);
+        
+        // Forzar actualización de botones XR
+        setupXRButtons();
+      }, 800);
     }
-  ];
 
-  let currentScene = 0;
-  let vrStarted = false;
+    function closeVR() {
+      document.getElementById('vr-container').classList.remove('visible');
+      document.getElementById('scene-nav').classList.remove('visible');
+      document.getElementById('close-btn').classList.remove('visible');
+      document.getElementById('info-panel').classList.remove('visible');
+      document.getElementById('xr-buttons').classList.remove('visible');
+      document.getElementById('video-btn').classList.remove('visible');
 
-  function startVR() {
-    document.getElementById('landing').classList.add('hidden');
-    setTimeout(() => {
+      const landing = document.getElementById('landing');
+      landing.style.display = 'flex';
+      landing.classList.remove('hidden');
+
+      vrStarted = false;
+    }
+
+    function scrollToGuide() {
       document.getElementById('landing').style.display = 'none';
-      document.getElementById('vr-container').classList.add('visible');
-      document.getElementById('scene-nav').classList.add('visible');
-      document.getElementById('close-btn').classList.add('visible');
-      document.getElementById('info-panel').classList.add('visible');
-      vrStarted = true;
-      loadScene(0);
-    }, 800);
-  }
-
-  function closeVR() {
-    document.getElementById('vr-container').classList.remove('visible');
-    document.getElementById('scene-nav').classList.remove('visible');
-    document.getElementById('close-btn').classList.remove('visible');
-    document.getElementById('info-panel').classList.remove('visible');
-    document.getElementById('landing').style.display = 'flex';
-    document.getElementById('landing').classList.remove('hidden');
-  }
-
-  function scrollToGuide() {
-    document.getElementById('landing').style.display = 'none';
-    document.getElementById('guide').style.display = 'block';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function loadScene(index) {
-    // Ocultar todas las escenas
-    scenes.forEach((s, i) => {
-      const el = document.getElementById(s.id);
-      if (el) el.setAttribute('visible', i === index);
-    });
-
-    // Actualizar botones
-    document.querySelectorAll('.scene-btn').forEach((btn, i) => {
-      btn.classList.toggle('active', i === index);
-    });
-
-    // Actualizar panel info
-    document.getElementById('panel-title').textContent = scenes[index].title;
-    document.getElementById('panel-desc').textContent = scenes[index].desc;
-
-    currentScene = index;
-  }
-
-  // ── INTERACTIVIDAD: click en objetos ─────────────────────
-  document.addEventListener('DOMContentLoaded', () => {
-    // Escuchar clicks en todos los elementos .clickable
-    const scene = document.getElementById('main-scene');
-    if (scene) {
-      scene.addEventListener('click', (evt) => {
-        const el = evt.target;
-        const info = el.getAttribute('data-info');
-        if (info) {
-          document.getElementById('panel-desc').textContent = info;
-          document.getElementById('panel-title').textContent = '💡 Info';
-          // Resetear después de 5s
-          setTimeout(() => {
-            document.getElementById('panel-title').textContent = scenes[currentScene].title;
-            document.getElementById('panel-desc').textContent = scenes[currentScene].desc;
-          }, 6000);
-        }
-      });
+      document.getElementById('guide').style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-  });
 
-  // ── TECLADO: flechas para navegar escenas ─────────────────
-  document.addEventListener('keydown', (e) => {
-    if (!vrStarted) return;
-    if (e.key === 'ArrowRight') loadScene(Math.min(currentScene + 1, scenes.length - 1));
-    if (e.key === 'ArrowLeft')  loadScene(Math.max(currentScene - 1, 0));
-  });
-</script>
+    function updateInfoPanel(title, desc) {
+      document.getElementById('panel-title').textContent = title;
+      document.getElementById('panel-desc').textContent = desc;
+    }
+
+    function loadScene(index) {
+      scenes.forEach((s, i) => {
+        const el = document.getElementById(s.id);
+        if (el) el.setAttribute('visible', i === index);
+      });
+
+      document.querySelectorAll('.scene-btn').forEach((btn, i) => {
+        btn.classList.toggle('active', i === index);
+      });
+
+      updateInfoPanel(scenes[index].title, scenes[index].desc);
+
+      const camera = document.getElementById('main-camera');
+      if (camera && scenes[index].camPos) {
+        camera.setAttribute('position', scenes[index].camPos);
+      }
+
+      currentScene = index;
+    }
+
+    function optimizeForQuest(sceneEl) {
+      const renderer = sceneEl.renderer;
+      if (!renderer || typeof THREE === 'undefined') return;
+
+      const isQuest = /OculusBrowser|Meta Quest|Quest/i.test(navigator.userAgent);
+
+      if (isQuest) {
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1.5, 2));
+        if (THREE.SRGBColorSpace) {
+          renderer.outputColorSpace = THREE.SRGBColorSpace;
+        }
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        console.log('Optimización aplicada para Meta Quest');
+      } else {
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+        renderer.shadowMap.enabled = true;
+      }
+    }
+
+    async function setupXRButtons() {
+      const sceneEl = document.querySelector('#main-scene');
+      const btnVR = document.getElementById('btn-vr');
+      const btnAR = document.getElementById('btn-ar');
+      const container = document.getElementById('xr-buttons');
+
+      // show el contenedor siempre que estemos intentando configurar los botones
+      if (container) container.classList.add('visible');
+
+      // comprobamos primero la existencia de la API WebXR
+      if (!navigator.xr || typeof navigator.xr.isSessionSupported !== 'function') {
+        console.warn('WebXR no disponible en este navegador o contexto seguro.');
+        const warnEl = document.getElementById('xr-warning');
+        if (warnEl) {
+          warnEl.style.display = 'block';
+          warnEl.textContent = 'WebXR no está disponible. Prueba usando un servidor HTTPS o abre con Chrome/Edge en un dispositivo compatible.';
+        }
+        if (btnVR) {
+          btnVR.disabled = true;
+          btnVR.textContent = 'RV no disponible';
+        }
+        if (btnAR) {
+          btnAR.disabled = true;
+          btnAR.textContent = 'RA no disponible';
+        }
+        return;
+      }
+
+      try {
+        const vrSupported = await navigator.xr.isSessionSupported('immersive-vr');
+        btnVR.disabled = !vrSupported;
+        if (!vrSupported) btnVR.textContent = 'RV no disponible';
+        else btnVR.textContent = '🥽 Entrar en RV';
+      } catch (e) {
+        btnVR.disabled = true;
+        btnVR.textContent = 'RV no disponible';
+      }
+
+      try {
+        const arSupported = await navigator.xr.isSessionSupported('immersive-ar');
+        btnAR.disabled = !arSupported;
+        if (!arSupported) btnAR.textContent = 'RA no disponible';
+        else btnAR.textContent = '📱 Entrar en RA';
+      } catch (e) {
+        btnAR.disabled = true;
+        btnAR.textContent = 'RA no disponible';
+      }
+
+      // Usar métodos nativos de A-Frame para XR
+      // asignamos los handlers sin depender del renderer (la escena puede no haber renderizado aún)
+      if (btnVR) {
+        btnVR.onclick = () => {
+          if (!sceneEl) {
+            alert('La escena aún no está lista. Intenta de nuevo.');
+            return;
+          }
+          if (sceneEl.is('vr-mode')) {
+            sceneEl.exitVR();
+          } else {
+            sceneEl.enterVR();
+          }
+        };
+      }
+
+      if (btnAR) {
+        btnAR.onclick = async () => {
+          if (!sceneEl) {
+            alert('La escena aún no está lista. Intenta de nuevo.');
+            return;
+          }
+          try {
+            await sceneEl.enterAR();
+          } catch (err) {
+            console.error('Error iniciando AR:', err);
+            alert('No fue posible iniciar RA en este dispositivo.');
+          }
+        };
+      }
+    }
+
+    // Funciones para el video modal
+    function openVideoModal() {
+      document.getElementById('video-modal').classList.add('visible');
+    }
+
+    function closeVideoModal(event) {
+      if (event) {
+        // Si el clic fue en el fondo oscuro, cerrar
+        if (event.target === document.getElementById('video-modal')) {
+          document.getElementById('video-modal').classList.remove('visible');
+        }
+      } else {
+        document.getElementById('video-modal').classList.remove('visible');
+      }
+    }
+
+    // Exponer funciones globalmente
+    window.openVideoModal = openVideoModal;
+    window.closeVideoModal = closeVideoModal;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const sceneEl = document.querySelector('#main-scene');
+
+      if (sceneEl) {
+        if (sceneEl.hasLoaded) {
+          optimizeForQuest(sceneEl);
+        } else {
+          sceneEl.addEventListener('loaded', () => optimizeForQuest(sceneEl));
+        }
+
+        sceneEl.addEventListener('click', (evt) => {
+          const el = evt.target;
+          const info = el && el.getAttribute ? el.getAttribute('data-info') : null;
+
+          if (info) {
+            updateInfoPanel('💡 Info', info);
+
+            if (resetInfoTimeout) clearTimeout(resetInfoTimeout);
+            resetInfoTimeout = setTimeout(() => {
+              updateInfoPanel(scenes[currentScene].title, scenes[currentScene].desc);
+            }, 6000);
+          }
+        });
+
+        // Habilitar XR buttons después de cargar la escena
+        sceneEl.addEventListener('loaded', () => {
+          setupXRButtons();
+        });
+      }
+
+      // Configurar XR buttons inicialmente
+      setupXRButtons();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!vrStarted) return;
+
+      if (e.key === 'ArrowRight') {
+        loadScene(Math.min(currentScene + 1, scenes.length - 1));
+      }
+
+      if (e.key === 'ArrowLeft') {
+        loadScene(Math.max(currentScene - 1, 0));
+      }
+
+      if (e.key === 'Escape') {
+        // Si el modal de video está abierto, cerrarlo primero
+        if (document.getElementById('video-modal').classList.contains('visible')) {
+          closeVideoModal();
+        } else {
+          closeVR();
+        }
+      }
+    });
+
+    // Cerrar modal con Escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.getElementById('video-modal').classList.contains('visible')) {
+        closeVideoModal();
+      }
+    });
+
+    // Asegurar que los botones XR funcionen después de cualquier cambio
+    window.addEventListener('load', setupXRButtons);
+  </script>
 </body>
 </html>
